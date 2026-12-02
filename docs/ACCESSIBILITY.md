@@ -1,6 +1,6 @@
 # Accessibility
 
-Rozumari is a medication-management system used by patients and caregivers. Accessibility is a functional requirement: users must be able to understand schedules, medication compartments, and missed-dose alerts reliably.
+Rozumari is a medication-management system used by patients and caregivers. Accessibility is a functional requirement: users must be able to understand schedules, medication compartments, and missed-dose or incorrect-compartment alerts.
 
 ## Scope
 
@@ -92,7 +92,7 @@ At minimum, verify:
 
 ### Mobile
 
-Test VoiceOver and TalkBack when the relevant platform APIs are available. Verify dynamic text sizing, screen-reader focus order, button labels, notification handling, and controls with a screen reader enabled.
+Test VoiceOver and TalkBack when the relevant platform APIs are available. Verify dynamic text sizing, screen-reader focus order, button labels, notification handling, and controls with a screen-reader enabled.
 
 ### Firmware and hardware
 
@@ -117,4 +117,4 @@ Perform hands-on testing for:
 
 Where applicable, the project aims to meet WCAG 2.2 AA for web content and relevant platform accessibility guidance for mobile and embedded-device interfaces.
 
-Accessibility requirements may change for a physical medical-adjacent device. Safety-critical behavior should be reviewed with caregivers and intended users before release. An accessible interface must not reduce medication safety or create ambiguity about whether a dose was taken.
+Accessibility requirements may change for a physical medical-adjacent device. Safety-critical behavior should be reviewed with caregivers and intended users before release. An accessible interface does not ensure safe behavior without appropriate testing, validation, and failure-handling plans.
