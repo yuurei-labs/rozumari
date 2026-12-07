@@ -2,14 +2,13 @@ import asyncio
 import gc
 import json
 
-from lib.api import Api
+from lib.async_websocket_client import AsyncWebsocketClient
+from lib.config import Config
 from lib.i18n import translate as _t
 from lib.logger import Logger
 from lib.picozero import pico_led
 from lib.singleton import Singleton
 from services.drop import Drop
-from services.notify import Notify
-from services.sync_info import SyncInfo
 from services.sync_schedule import SyncSchedule
 from tasks.display_task import DisplayTask
 
@@ -24,9 +23,16 @@ class SubcribeTask(Singleton):
         """Initialize the subscription task and its API and notification services."""
         super().__init__()
 
-        self._api = Api()
-        self._notify = Notify()
         self._logger = Logger("Subcribe")
+        self._ws: AsyncWebsocketClient | None = None
+
+        self._config = Config()
+
+        self._url = (
+            self._config.api.get("url", "").replace("https", "wss")
+            + "/ws?topic="
+            + self._config.device.get("id", "")
+        )
 
     async def execute(self) -> None:
         """Start listening for device subscription messages.
@@ -35,14 +41,50 @@ class SubcribeTask(Singleton):
         Automatically reconnects after connection loss using the configured
         reconnection interval, retry delay, and timeout.
         """
-        self._logger.info("Subcribe processor task started.")
-        await self._api.subcribe(
-            "/api/devices/subscribe",
-            self._on_message,
-            reconnect_after=240,
-            retry_delay=3,
-            timeout=30,
-        )
+        self._logger.info("Subcribe processor task started after 5s.")
+        await asyncio.sleep(5)
+
+        while True:
+            client = None
+
+            try:
+                gc.collect()
+
+                client = AsyncWebsocketClient(10)
+                self._ws = client
+
+                self._logger.info("Connecting WebSocket...")
+                await client.handshake(self._url)
+                self._logger.info("WebSocket connected!")
+
+                while await client.open():
+                    message = await client.recv()
+                    if message is None:
+                        break
+
+                    if isinstance(message, bytearray):
+                        message = message.decode("utf-8")
+
+                    await self._on_message(message)
+                    gc.collect()
+
+            except Exception as e:
+                self._logger.error(f"WebSocket error: {e}")
+
+            finally:
+                self._ws = None
+
+                if client is not None:
+                    try:
+                        await client.close()
+                    except Exception:
+                        pass
+
+                del client
+                gc.collect()
+
+            self._logger.info("Reconnecting in 3 seconds...")
+            await asyncio.sleep(3)
 
     async def _on_message(self, msg: str) -> None:
         """Process an incoming subscription message.
@@ -73,48 +115,49 @@ class SubcribeTask(Singleton):
                 payload = command.get("payload", "0")
                 value = int(payload)
                 pico_led.value = value
-                self._logger.info(f"Led: {'ON' if value else 'OFF'}")
+
+                content = f"Led: {'ON' if value else 'OFF'}"
+                self._logger.info(content)
+                await self._emit({"type": "success", "content": content})
 
             if action == "sync_info":
-                await self._notify.emit(
+                await self._emit(
                     {"type": "info", "content": _t("emit_sync_info_received")}
                 )
 
-                await asyncio.sleep_ms(500)
-                if await SyncInfo().execute():
-                    self._logger.info("Info synced!")
-                    await self._notify.emit(
-                        {"type": "success", "content": _t("emit_sync_info_success")}
-                    )
+                payload = command.get("payload", {})
+                name = payload.get("name", "")
+                position = payload.get("position", "")
+                if not name or not position:
+                    return
 
-                    DisplayTask().layout()
-                else:
-                    self._logger.error("Info sync failed!")
-                    await self._notify.emit(
-                        {"type": "error", "content": _t("emit_sync_info_failed")}
-                    )
+                self._config.update("device", {"name": name, "position": position})
+                self._logger.info("Info synced!")
+                await self._emit(
+                    {"type": "success", "content": _t("emit_sync_info_success")}
+                )
+
+                DisplayTask().layout()
 
             if action == "sync_schedule":
-                await self._notify.emit(
+                await self._emit(
                     {"type": "info", "content": _t("emit_sync_schedule_received")}
                 )
 
                 await asyncio.sleep_ms(500)
                 if await SyncSchedule().execute():
                     self._logger.info("Schedule synced!")
-                    await self._notify.emit(
+                    await self._emit(
                         {"type": "success", "content": _t("emit_sync_schedule_success")}
                     )
                 else:
                     self._logger.error("Schedule sync failed!")
-                    await self._notify.emit(
+                    await self._emit(
                         {"type": "error", "content": _t("emit_sync_schedule_failed")}
                     )
 
             if action == "drop":
-                await self._notify.emit(
-                    {"type": "info", "content": _t("emit_drop_received")}
-                )
+                await self._emit({"type": "info", "content": _t("emit_drop_received")})
 
                 raw_items = command.get("payload", [])
                 if not isinstance(raw_items, list):
@@ -129,19 +172,28 @@ class SubcribeTask(Singleton):
                 await asyncio.sleep_ms(500)
                 if await Drop().execute(items):
                     self._logger.info("Drop success!")
-                    await self._notify.emit(
+                    await self._emit(
                         {"type": "success", "content": _t("emit_drop_success")}
                     )
                 else:
                     self._logger.error("Drop failed!")
-                    await self._notify.emit(
+                    await self._emit(
                         {"type": "error", "content": _t("emit_drop_failed")}
                     )
-
-        except Exception:
-            gc.collect()
 
         finally:
             if command is not None:
                 del command
+
             gc.collect()
+
+    async def _emit(self, payload: dict) -> None:
+        client = self._ws
+        if client is None:
+            return
+
+        try:
+            msg = json.dumps(payload)
+            await client.send(msg)
+        finally:
+            del client

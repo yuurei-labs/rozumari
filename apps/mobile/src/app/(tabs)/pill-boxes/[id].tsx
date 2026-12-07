@@ -1,51 +1,32 @@
 import type { DeviceId } from '@rozumari/contract/device/schemas/device.schema'
 
-import { toast } from '@rozumari/ui/components/toast'
 import { Typography } from '@rozumari/ui/components/typography'
-import { useQuery } from '@tanstack/react-query'
-import { useSubscription } from '@tiesen/effect-tanstack-query/react'
 import { useLocalSearchParams } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { FlatList, View } from 'react-native'
 
 import { RefreshControl } from '@/components/native'
+import { PillBoxProvider, usePillBox } from '@/components/pill-boxes/_context'
 import { CompartmentCard } from '@/components/pill-boxes/compartment-card'
 import { DropButton } from '@/components/pill-boxes/drop-button'
 import { PillBoxDetailsHeader } from '@/components/pill-boxes/header'
 import { SyncButton } from '@/components/pill-boxes/sync-button'
-import { useRuntime } from '@/hooks/use-runtime'
 
 export default function TabsPillBoxesDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: DeviceId }>()
+
+  return (
+    <PillBoxProvider id={id}>
+      <TabsPillBoxesDetailsScreenContent />
+    </PillBoxProvider>
+  )
+}
+
+function TabsPillBoxesDetailsScreenContent() {
   const { t } = useTranslation('pill-box')
-  const { api } = useRuntime()
+  const { device, isLoading, isRefetching, refetch } = usePillBox()
 
-  const { data, isLoading, error, refetch, isRefetching } = useQuery(
-    api.device.show.queryOptions({ params: { id } })
-  )
-
-  useSubscription(
-    api.device.subscribe.subscriptionOptions(
-      { params: { id } },
-      {
-        enabled: !isLoading && error === null,
-        autoReconnect: '3 seconds',
-        keepAlive: { timeout: '30 seconds' },
-        onData: ({ action, payload }) => {
-          if (action === 'message' && typeof payload === 'object') {
-            const p = payload as { type: 'success' | 'error'; content: string }
-
-            if (p.type === 'success') toast.success(p.content)
-            else if (p.type === 'error') toast.error(p.content)
-            else toast.info(p.content)
-          }
-        },
-        onError: (err) => toast.error(err.message),
-      }
-    )
-  )
-
-  if (isLoading || !data?.data)
+  if (isLoading || !device)
     return (
       <View className='flex-1 items-center justify-center p-4'>
         <Typography className='text-muted-foreground'>
@@ -59,25 +40,25 @@ export default function TabsPillBoxesDetailsScreen() {
       contentContainerClassName='p-4 gap-3'
       columnWrapperClassName='flex-1 gap-3'
 
-      data={data.data.compartments}
+      data={device.compartments}
       keyExtractor={(comp) => comp.position}
       renderItem={({ item }) => <CompartmentCard compartment={item} />}
       numColumns={2}
 
       ListHeaderComponent={
         <>
-          <PillBoxDetailsHeader device={data.data} timestamp={data.timestamp} />
+          <PillBoxDetailsHeader />
 
           <View className='flex-row items-center gap-2 pt-4'>
             <Typography className='flex-1 font-semibold'>
               {t('details.compartment_list', {
-                count: data.data.compartments.length,
+                count: device.compartments.length,
               })}
             </Typography>
 
-            <SyncButton id={id} />
+            <SyncButton />
 
-            <DropButton id={id} compartments={data.data.compartments} />
+            <DropButton />
           </View>
         </>
       }

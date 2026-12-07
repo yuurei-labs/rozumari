@@ -1,30 +1,21 @@
-import type { DeviceId } from '@rozumari/contract/device/schemas/device.schema'
-
 import { Button } from '@rozumari/ui/components/button'
-import { toast } from '@rozumari/ui/components/toast'
-import { useMutation } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { useRuntime } from '@/hooks/use-runtime'
+import { usePillBox } from '@/components/pill-boxes/_context'
 
-export const SyncButton: React.FC<{ id: DeviceId }> = ({ id }) => {
+export const SyncButton: React.FC = () => {
   const { t } = useTranslation('pill-box')
-
-  const { api } = useRuntime()
-  const syncMutation = useMutation({
-    ...api.device.emit.mutationOptions({ params: { id } }),
-    onSuccess: () => toast.success(t('details.sync.messages.success')),
-    onError: (error) =>
-      toast.error(t('details.sync.messages.error'), error.message),
-  })
+  const { ws } = usePillBox()
 
   return (
     <Button
       size='sm'
       variant='outline'
-      onPress={() =>
-        syncMutation.mutate({ action: 'sync_schedule', payload: {} })
-      }
+      onPress={() => {
+        if (ws?.readyState !== WebSocket.OPEN)
+          return console.warn('WebSocket is not connected')
+        return ws.send(JSON.stringify({ action: 'sync_schedule' }))
+      }}
     >
       {t('details.sync.title')}
     </Button>

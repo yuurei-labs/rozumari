@@ -1,5 +1,3 @@
-import type { ShowDeviceDto } from '@rozumari/contract/device/dto/show-device.dto'
-
 import { Badge } from '@rozumari/ui/components/badge'
 import {
   Card,
@@ -15,13 +13,14 @@ import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
 import { STATUS_MAPPERS } from '@/app/(tabs)/pill-boxes'
+import { usePillBox } from '@/components/pill-boxes/_context'
 import { UpdateDeviceButton } from '@/components/pill-boxes/update-device-button'
 
-export function PillBoxDetailsHeader({
-  device,
-  timestamp,
-}: Readonly<{ device: ShowDeviceDto.Output; timestamp: Date }>) {
+export function PillBoxDetailsHeader() {
   const { t, i18n } = useTranslation(['common', 'pill-box'])
+  const { isLoading, device } = usePillBox()
+  if (isLoading) return
+
   const status = STATUS_MAPPERS[device.status]
 
   return (
@@ -32,7 +31,7 @@ export function PillBoxDetailsHeader({
           {device?.name ?? t('pill-box:details.device.unnamed_device')}
         </CardTitle>
 
-        <UpdateDeviceButton device={device} timestamp={timestamp} />
+        <UpdateDeviceButton />
       </CardHeader>
 
       <CardContent className='gap-3'>
