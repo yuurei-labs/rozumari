@@ -1,3 +1,9 @@
+## @rozumari/firmware@0.2.16
+
+### Bug Fixes
+
+- missing handle i18n
+
 ## @rozumari/firmware@0.2.15
 
 ### Patch Changes
