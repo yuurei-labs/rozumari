@@ -294,7 +294,7 @@ class SubcribeTask(Singleton):
             center=True,
         )
 
-        if status in ("Connected", "Reconnected"):
+        if status in (_t("lcd_connected_ws"), _t("lcd_reconnected_ws")):
             asyncio.create_task(self._clear_status(self._status_id))
 
     async def _clear_status(self, status_id: int) -> None:
