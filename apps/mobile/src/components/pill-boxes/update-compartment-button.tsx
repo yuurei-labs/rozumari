@@ -26,6 +26,7 @@ import { useTranslation } from 'react-i18next'
 
 import type { Compartment } from '@/components/pill-boxes/compartment-card'
 
+import { usePillBox } from '@/components/pill-boxes/_context'
 import { useRuntime } from '@/hooks/use-runtime'
 
 const updateCompartmentForm = FormBuilder.empty
@@ -38,26 +39,28 @@ function SaveCompartmentFormSubmit({
   position,
   setIsOpen,
 }: Readonly<{ position: string; setIsOpen: (isOpen: boolean) => void }>) {
-  const { id } = useLocalSearchParams<{ id: DeviceId }>()
-  const isPending = updateCompartmentForm.useValue((s) => s.isPending)
   const { t } = useTranslation(['common', 'pill-box'])
+
+  const isPending = updateCompartmentForm.useValue((s) => s.isPending)
 
   const queryClient = useQueryClient()
   const { api } = useRuntime()
+  const { isLoading, device } = usePillBox()
+  if (isLoading) return
 
   const handleSubmit = updateCompartmentForm.useSubmit(
     (payload) =>
       api.device['update-compartment'].mutateEffect({
-        params: { id, position },
+        params: { id: device.id, position },
         payload,
       }),
     {
       onSuccess: async () => {
         await queryClient.invalidateQueries({
-          queryKey: api.device.show.getQueryKey({ params: { id } }),
+          queryKey: api.device.show.getQueryKey({ params: { id: device.id } }),
         })
-        setIsOpen(false)
         toast.success(t('pill-box:details.compartment.update.success'))
+        setIsOpen(false)
       },
       onError: (error) =>
         toast.error(

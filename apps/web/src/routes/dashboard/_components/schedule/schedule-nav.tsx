@@ -8,12 +8,11 @@ import {
   ChevronRightIcon,
 } from '@rozumari/ui/components/icons'
 import { cn } from '@rozumari/ui/lib/utils'
-import { useMutation } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { Link } from 'react-router'
 
 import { useDate } from '@/hooks/use-date'
-import { api } from '@/lib/runtime'
+import { usePillBox } from '@/routes/dashboard/pill-boxes/_components/_context'
 
 const STATUSES = [
   { label: 'Completed', color: 'bg-success' },
@@ -52,13 +51,6 @@ export const ScheduleNav: React.FC<{
 
     return `${startStr} – ${endStr}`
   }, [startDate, endDate])
-
-  const syncSchedule = useMutation({
-    ...(deviceId &&
-      api.device.emit.mutationOptions({
-        params: { id: deviceId },
-      })),
-  })
 
   return (
     <nav className='mt-4 flex flex-wrap items-center gap-4'>
@@ -108,17 +100,23 @@ export const ScheduleNav: React.FC<{
           Create
         </Button>
 
-        {deviceId && (
-          <Button
-            onClick={() =>
-              syncSchedule.mutate({ action: 'sync_schedule', payload: {} })
-            }
-            disabled={syncSchedule.isPending}
-          >
-            Sync
-          </Button>
-        )}
+        {deviceId && <SyncScheduleButton />}
       </ButtonGroup>
     </nav>
+  )
+}
+
+const SyncScheduleButton: React.FC = () => {
+  const { ws } = usePillBox()
+
+  return (
+    <Button
+      onClick={() =>
+        ws?.readyState === WebSocket.OPEN &&
+        ws.send(JSON.stringify({ action: 'sync_schedule', payload: {} }))
+      }
+    >
+      Sync
+    </Button>
   )
 }

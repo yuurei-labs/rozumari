@@ -1,12 +1,6 @@
-try:
-    from collections.abc import Awaitable, Callable
-except Exception:
-    pass
-
 import asyncio
 import gc
 import json
-import time
 
 from lib.config import Config
 from lib.logger import Logger
@@ -92,95 +86,6 @@ class Api(Singleton):
         """
         return await self.request("POST", path, data=body)
 
-    async def subcribe(
-        self,
-        path: str,
-        on_data: "Callable[[str], Awaitable[None]]",
-        *,
-        reconnect_after: int = 0,
-        retry_delay: int = 3,
-        timeout: int = 30,
-    ) -> None:
-        """Subscribe to an SSE endpoint and process incoming events.
-
-        Automatically reconnects when the connection is closed or an error occurs,
-        using exponential backoff with a maximum delay of 30 seconds.
-
-        Args:
-            path: SSE endpoint path.
-            on_data: Asynchronous callback invoked with each event payload.
-            reconnect_after: Maximum connection lifetime in seconds. Set to 0
-                to keep the connection alive indefinitely.
-            retry_delay: Initial reconnection delay in seconds.
-            timeout: Maximum time to wait for incoming data in seconds.
-
-        Raises:
-            asyncio.CancelledError: If the subscription task is cancelled.
-        """
-        headers = {
-            "Accept": "text/event-stream",
-            "Cache-Control": "no-cache",
-            "Connection": "keep-alive",
-        }
-
-        retry = retry_delay
-
-        while True:
-            gc.collect()
-            writer, reader = None, None
-
-            try:
-                self._logger.info(f"Subscribing: {path}")
-                reader, writer = await self._open_stream(
-                    "GET", path, extra_headers=headers
-                )
-
-                started_at = time.ticks_ms()
-
-                while True:
-                    if reconnect_after > 0:
-                        elapsed = time.ticks_diff(time.ticks_ms(), started_at)
-
-                        if elapsed >= reconnect_after * 1000:
-                            self._logger.info("SSE connection lifetime reached.")
-                            break
-
-                    line = await asyncio.wait_for(reader.readline(), timeout)
-
-                    if not line:
-                        break
-
-                    decoded = line.decode("utf-8").strip()
-
-                    if decoded.startswith("data:"):
-                        payload = decoded[5:].strip()
-                        await on_data(payload)
-                        del payload
-
-                    retry = retry_delay
-
-            except asyncio.CancelledError:
-                raise
-
-            except Exception as e:
-                self._logger.error(f"SSE disconnected: {e}")
-
-            finally:
-                if writer:
-                    try:
-                        writer.close()
-                        await writer.wait_closed()
-                    except Exception:
-                        pass
-
-                del reader
-                del writer
-                gc.collect()
-
-            self._logger.info(f"Retrying SSE in {retry}s...")
-            await asyncio.sleep(retry)
-            retry = min(retry * 2, 30)
-
     def _parse_url(self, path: str) -> tuple[str, int, str, bool]:
         """Parse the configured base URL and endpoint path.
 
@@ -237,7 +142,6 @@ class Api(Singleton):
 
         headers = {
             "Host": host,
-            "x-api-key": self._api_key,
             "Authorization": f"Bearer {self._api_key}",
             "Connection": "close",
         }

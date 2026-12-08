@@ -4,10 +4,10 @@ import { useInfiniteQuery } from '@tanstack/react-query'
 
 import { api } from '@/lib/runtime'
 import { NotificationList } from '@/routes/dashboard/_components/notification-list'
-import { useDevice } from '@/routes/dashboard/pill-boxes/_hooks/use-device'
+import { usePillBox } from '@/routes/dashboard/pill-boxes/_components/_context'
 
 export const NotificationsTab: React.FC = () => {
-  const { device } = useDevice()
+  const { device } = usePillBox()
 
   const { data, hasNextPage, fetchNextPage, isFetchingNextPage } =
     useInfiniteQuery({

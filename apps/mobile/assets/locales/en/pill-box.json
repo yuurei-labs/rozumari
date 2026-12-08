@@ -25,6 +25,8 @@
       "unknown_position": "Not set",
       "position_placeholder": "Enter position",
       "activated_at": "Activated Date",
+      "ws_connected": "Connected",
+      "ws_disconnected": "Disconnected",
       "update": {
         "title": "Update Device",
         "description": "Fill in the details of the device you want to update.",

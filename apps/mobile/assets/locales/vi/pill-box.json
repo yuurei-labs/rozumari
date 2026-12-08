@@ -1,14 +1,17 @@
 {
   "title": "Hộp thuốc",
+
   "statuses": {
     "linked": "Đã liên kết",
     "unlinked": "Chưa liên kết",
     "suspended": "Đã tạm dừng"
   },
+
   "index": {
     "search_placeholder": "Tìm thiết bị...",
     "empty": "Không tìm thấy hộp thuốc nào. Vui lòng thêm hộp thuốc để xem tại đây."
   },
+
   "details": {
     "title": "Chi tiết hộp thuốc",
     "loading": "Đang tải chi tiết hộp thuốc...",
@@ -22,6 +25,8 @@
       "unknown_position": "Chưa đặt",
       "position_placeholder": "Nhập vị trí",
       "activated_at": "Ngày kích hoạt",
+      "ws_connected": "Đã kết nối",
+      "ws_disconnected": "Mất kết nối",
       "update": {
         "title": "Cập nhật thiết bị",
         "description": "Điền vào chi tiết của thiết bị bạn muốn cập nhật.",

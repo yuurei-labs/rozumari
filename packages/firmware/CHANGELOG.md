@@ -1,3 +1,28 @@
+## @rozumari/firmware@0.2.16
+
+### Bug Fixes
+
+- missing handle i18n
+
+## @rozumari/firmware@0.2.15
+
+### Patch Changes
+
+- trigger build
+
+## @rozumari/firmware@0.2.14
+
+### Patch Changes
+
+- Migrate SSE to Websocket
+- Implement Websocket for mobile app
+
+## @rozumari/firmware@0.2.13
+
+### Bug Fixes
+
+- Wrong i18n key
+
 ## @rozumari/firmware@0.2.12
 
 ### Patch Changes
