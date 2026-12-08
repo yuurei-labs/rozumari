@@ -1,52 +1,46 @@
 core:changelogs:
-  - content: "---\npackages:\n  npm:@rozumari/api:\n    type: patch\n  npm:@rozumari/mobile:\n    type: patch\n  npm:@rozumari/web:\n    type: patch\n  npm:@rozumari/firmware:\n    type: patch\n  npm:@rozumari/ui:\n    type: patch\n---\n\n## Patch Changes\n\n- Migrate SSE to Websocket\n- Implement Websocket for mobile app\n"
-    filename: 2026-12-08-mxdk525q.md
+  - content: "---\npackages:\n  npm:@rozumari/mobile:\n    type: patch\n  npm:@rozumari/firmware:\n    type: patch\n---\n\n## Patch Changes\n\n- trigger build\n"
+    filename: 2026-12-08-mxeceh6e.md
     v: 0.0.0
 core:packages:
   - id: npm:rozumari
     updated: false
-  - id: npm:@rozumari/oxlint
-    updated: false
-  - id: npm:@rozumari/github
+  - id: npm:@rozumari/web
     updated: false
   - changelogIds:
-      - 2026-12-08-mxdk525q.md
-    id: npm:@rozumari/web
-    updated: true
-  - id: npm:@rozumari/tsconfig
-    updated: false
-  - id: npm:@rozumari/lib
-    updated: false
-  - changelogIds:
-      - 2026-12-08-mxdk525q.md
-    id: npm:@rozumari/api
-    updated: true
-  - id: npm:@rozumari/contract
-    updated: false
-  - changelogIds:
-      - 2026-12-08-mxdk525q.md
+      - 2026-12-08-mxeceh6e.md
     id: npm:@rozumari/mobile
     updated: true
-  - id: npm:@rozumari/eda
+  - id: npm:@rozumari/oxlint
+    updated: false
+  - id: npm:@rozumari/api
+    updated: false
+  - id: npm:@rozumari/ui
     updated: false
   - changelogIds:
-      - 2026-12-08-mxdk525q.md
-    id: npm:@rozumari/ui
-    updated: true
-  - changelogIds:
-      - 2026-12-08-mxdk525q.md
+      - 2026-12-08-mxeceh6e.md
     id: npm:@rozumari/firmware
     updated: true
+  - id: npm:@rozumari/eda
+    updated: false
+  - id: npm:@rozumari/tsconfig
+    updated: false
+  - id: npm:@rozumari/github
+    updated: false
+  - id: npm:@rozumari/contract
+    updated: false
+  - id: npm:@rozumari/lib
+    updated: false
 npm:packages:
   - id: npm:rozumari
-  - id: npm:@rozumari/oxlint
-  - id: npm:@rozumari/github
   - id: npm:@rozumari/web
-  - id: npm:@rozumari/tsconfig
-  - id: npm:@rozumari/lib
-  - id: npm:@rozumari/api
-  - id: npm:@rozumari/contract
   - id: npm:@rozumari/mobile
-  - id: npm:@rozumari/eda
+  - id: npm:@rozumari/oxlint
+  - id: npm:@rozumari/api
   - id: npm:@rozumari/ui
   - id: npm:@rozumari/firmware
+  - id: npm:@rozumari/eda
+  - id: npm:@rozumari/tsconfig
+  - id: npm:@rozumari/github
+  - id: npm:@rozumari/contract
+  - id: npm:@rozumari/lib

@@ -1,3 +1,9 @@
+## @rozumari/mobile@0.2.18
+
+### Patch Changes
+
+- trigger build
+
 ## @rozumari/mobile@0.2.17
 
 ### Patch Changes
