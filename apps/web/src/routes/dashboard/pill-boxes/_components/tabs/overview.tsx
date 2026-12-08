@@ -1,12 +1,12 @@
 import { TabsContent } from '@rozumari/ui/components/tabs'
 import { Typography } from '@rozumari/ui/components/typography'
 
+import { usePillBox } from '@/routes/dashboard/pill-boxes/_components/_context'
 import { CompartmentCard } from '@/routes/dashboard/pill-boxes/_components/compartment-card'
 import { DropPillButton } from '@/routes/dashboard/pill-boxes/_components/drop-pill-button'
-import { useDevice } from '@/routes/dashboard/pill-boxes/_hooks/use-device'
 
 export const OverviewTab: React.FC = () => {
-  const { device } = useDevice()
+  const { device } = usePillBox()
   if (!device) return null
 
   return (

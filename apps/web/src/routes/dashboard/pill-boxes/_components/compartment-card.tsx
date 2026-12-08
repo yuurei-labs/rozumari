@@ -38,7 +38,7 @@ import { FormBuilder } from '@rozumari/ui/lib/form-builder'
 import { useState } from 'react'
 
 import { api } from '@/lib/runtime'
-import { useDevice } from '@/routes/dashboard/pill-boxes/_hooks/use-device'
+import { usePillBox } from '@/routes/dashboard/pill-boxes/_components/_context'
 
 const updateCompartmentForm = FormBuilder.empty
   .add('medicine', UpdateCompartmentDto.Input.fields.medicine)
@@ -106,7 +106,7 @@ const UpdateCompartmentForm: React.FC<{
 }> = ({ trigger, compartment }) => {
   const [isOpen, setIsOpen] = useState(false)
   const { deviceId, position, medicine, dosage, capacity } = compartment
-  const { refetch } = useDevice()
+  const { refetch } = usePillBox()
 
   const handleSuccess = async () => {
     await refetch()

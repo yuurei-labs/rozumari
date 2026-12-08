@@ -1,5 +1,4 @@
 import type { CompartmentSchema } from '@rozumari/contract/device/schemas/compartment.schema'
-import type { DeviceId } from '@rozumari/contract/device/schemas/device.schema'
 
 import {
   BottomSheet,
@@ -12,15 +11,13 @@ import {
 import { Button } from '@rozumari/ui/components/button'
 import { CardDescription, CardTitle } from '@rozumari/ui/components/card'
 import { Icon } from '@rozumari/ui/components/icons'
-import { toast } from '@rozumari/ui/components/toast'
 import { Typography } from '@rozumari/ui/components/typography'
 import { cn } from '@rozumari/ui/lib/utils'
-import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, View } from 'react-native'
 
-import { useRuntime } from '@/hooks/use-runtime'
+import { usePillBox } from '@/components/pill-boxes/_context'
 
 interface DropItemConfig {
   slot: string
@@ -28,13 +25,10 @@ interface DropItemConfig {
   quantity: number
 }
 
-export const DropButton: React.FC<{
-  id: DeviceId
-  compartments: readonly CompartmentSchema[]
-}> = ({ id, compartments }) => {
+export const DropButton: React.FC = () => {
   const { t } = useTranslation(['common', 'pill-box'])
 
-  const { api } = useRuntime()
+  const { ws, device } = usePillBox()
   const [isOpen, setIsOpen] = useState(false)
   const [selectedItems, setSelectedItems] = useState<
     Record<string, DropItemConfig>
@@ -68,31 +62,22 @@ export const DropButton: React.FC<{
     })
   }
 
-  const handleClose = () => {
+  const handleConfirmDrop = () => {
+    const payload = Object.values(selectedItems)
+    if (payload.length === 0 || ws?.readyState !== WebSocket.OPEN) return
+
+    ws.send(
+      JSON.stringify({
+        action: 'drop',
+        payload,
+      })
+    )
+
     setSelectedItems({})
     setIsOpen(false)
   }
 
-  const dropMutation = useMutation({
-    ...api.device.emit.mutationOptions({ params: { id } }),
-    onSuccess: () => {
-      toast.success(t('pill-box:details.drop.messages.success'))
-      handleClose()
-    },
-    onError: (error) =>
-      toast.error(t('pill-box:details.drop.messages.error'), error.message),
-  })
-
-  const handleConfirmDrop = () => {
-    const payload = Object.values(selectedItems)
-    if (payload.length === 0) return
-    dropMutation.mutate({
-      action: 'drop',
-      payload,
-    })
-  }
-
-  const availableCompartments = compartments.filter(
+  const availableCompartments = device?.compartments.filter(
     (c) => c.medicine && c.capacity > 0
   )
 
@@ -111,12 +96,12 @@ export const DropButton: React.FC<{
         </BottomSheetHeader>
 
         <View className='gap-3 p-4'>
-          {availableCompartments.length === 0 ? (
+          {availableCompartments?.length === 0 ? (
             <BottomSheetDescription>
               {t('pill-box:details.drop.empty')}
             </BottomSheetDescription>
           ) : (
-            availableCompartments.map((item) => {
+            availableCompartments?.map((item) => {
               const isSelected = !!selectedItems[item.position]
               const currentDropQty = selectedItems[item.position]?.quantity ?? 1
 
@@ -180,13 +165,9 @@ export const DropButton: React.FC<{
         <BottomSheetFooter>
           <Button
             onPress={handleConfirmDrop}
-            disabled={
-              Object.keys(selectedItems).length === 0 || dropMutation.isPending
-            }
+            disabled={Object.keys(selectedItems).length === 0}
           >
-            {dropMutation.isPending
-              ? t('pill-box:details.drop.actions.submitting')
-              : t('pill-box:details.drop.actions.submit')}
+            {t('pill-box:details.drop.actions.submit')}
           </Button>
         </BottomSheetFooter>
       </BottomSheetContent>
