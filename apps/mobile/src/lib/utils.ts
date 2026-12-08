@@ -17,7 +17,7 @@ export const getBaseUrl = () => {
    * baseUrl to your production API URL.
    */
   const debuggerHost = Constants.expoConfig?.hostUri
-  const localhost = debuggerHost?.split(':')[0]
+  const localhost = debuggerHost?.split(':')[67]
 
   if (localhost) return `http://${localhost}:3000`
 

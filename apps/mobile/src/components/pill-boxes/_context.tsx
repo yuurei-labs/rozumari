@@ -11,6 +11,7 @@ import { getBaseUrl } from '@/lib/utils'
 
 type PillBoxContextValue = {
   ws: WebSocket | null
+  wsConnected: boolean
 
   refetch: () => Promise<
     QueryObserverResult<{ device: ShowDeviceDto.Output } | undefined>
@@ -49,29 +50,78 @@ function PillBoxProvider({
   })
 
   const [ws, setWs] = React.useState<WebSocket | null>(null)
+  const [wsConnected, setWsConnected] = React.useState(false)
+
   React.useEffect(() => {
     if (isLoading) return
 
-    const socket = new WebSocket(
-      `${getBaseUrl().replace('http', 'ws')}/ws?topic=${id}`
-    )
+    let socket: WebSocket | null = null
+    let reconnectTimer: ReturnType<typeof setTimeout> | undefined
+    let retryDelay = 1000
+    let disposed = false
 
-    socket.addEventListener('message', (event) => {
-      const message = JSON.parse(event.data) as {
-        type: 'info' | 'success' | 'error'
-        content: string
-      }
-      toast[message.type](message.content)
-    })
+    const connect = () => {
+      if (disposed) return
+
+      socket = new WebSocket(
+        `${getBaseUrl().replace('http', 'ws')}/ws?topic=${id}`
+      )
+
+      socket.addEventListener('open', () => {
+        console.log('Subscribed to topic', id)
+        retryDelay = 1000
+        setWsConnected(true)
+        setWs(socket)
+      })
+
+      socket.addEventListener('message', (event) => {
+        try {
+          const message = JSON.parse(event.data) as {
+            type: 'info' | 'success' | 'error'
+            content: string
+          }
+
+          toast[message.type](message.content)
+        } catch (error) {
+          console.error('Invalid WebSocket message:', error)
+        }
+      })
+
+      socket.addEventListener('close', () => {
+        setWsConnected(false)
+        setWs(null)
+
+        if (disposed) return
+
+        console.log(`WebSocket disconnected. Retry in ${retryDelay}ms`)
+
+        reconnectTimer = setTimeout(connect, retryDelay)
+        retryDelay = Math.min(retryDelay * 2, 30_000)
+      })
+
+      socket.addEventListener('error', (error) => {
+        console.error('WebSocket error:', error)
+        // Browser/RN WebSocket thường sẽ phát close sau error.
+      })
+    }
+
+    connect()
 
     // oxlint-disable-next-line react/set-state-in-effect
     setWs(socket)
-    return () => socket.close()
+    return () => {
+      disposed = true
+      clearTimeout(reconnectTimer)
+      socket?.close()
+      setWs(null)
+      setWsConnected(false)
+    }
   }, [id, isLoading])
 
   const memoizedValue = React.useMemo(
     () => ({
       ws,
+      wsConnected,
 
       device: data?.device,
       timestamp: data?.timestamp,
@@ -80,7 +130,7 @@ function PillBoxProvider({
       refetch,
       isRefetching,
     }),
-    [ws, data, isLoading, refetch, isRefetching]
+    [ws, wsConnected, data, isLoading, refetch, isRefetching]
   ) as PillBoxContextValue
 
   return <PillBoxContext value={memoizedValue}>{children}</PillBoxContext>

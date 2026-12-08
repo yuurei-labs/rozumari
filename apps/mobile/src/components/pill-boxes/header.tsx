@@ -7,7 +7,7 @@ import {
 } from '@rozumari/ui/components/card'
 import { Icon } from '@rozumari/ui/components/icons'
 import { Typography } from '@rozumari/ui/components/typography'
-import { formatDate } from '@rozumari/ui/lib/utils'
+import { cn, formatDate } from '@rozumari/ui/lib/utils'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
@@ -18,7 +18,7 @@ import { UpdateDeviceButton } from '@/components/pill-boxes/update-device-button
 
 export function PillBoxDetailsHeader() {
   const { t, i18n } = useTranslation(['common', 'pill-box'])
-  const { isLoading, device } = usePillBox()
+  const { wsConnected, isLoading, device } = usePillBox()
   if (isLoading) return
 
   const status = STATUS_MAPPERS[device.status]
@@ -75,6 +75,28 @@ export function PillBoxDetailsHeader() {
                 })
               : 'N/A'}
           </Typography>
+        </View>
+
+        <View className='flex-row items-center justify-between gap-2'>
+          <View className='flex-1 flex-row items-center gap-2'>
+            <Icon name='Radio' className='size-3 text-muted-foreground' />
+            <Typography className='text-sm text-muted-foreground'>
+              WebSocket
+            </Typography>
+          </View>
+
+          <Badge variant='outline'>
+            <Typography
+              className={cn(
+                'text-xs font-medium',
+                wsConnected ? 'text-success' : 'text-destructive'
+              )}
+            >
+              {wsConnected
+                ? t('pill-box:details.device.ws_connected')
+                : t('pill-box:details.device.ws_disconnected')}
+            </Typography>
+          </Badge>
         </View>
       </CardContent>
     </Card>

@@ -3,14 +3,14 @@ import { MapPinIcon, ServerIcon } from '@rozumari/ui/components/icons'
 import { Typography } from '@rozumari/ui/components/typography'
 import { cn } from '@rozumari/ui/lib/utils'
 
+import { usePillBox } from '@/routes/dashboard/pill-boxes/_components/_context'
 import { UpdateDeviceDialog } from '@/routes/dashboard/pill-boxes/_components/update-device-dialog'
-import { useDevice } from '@/routes/dashboard/pill-boxes/_hooks/use-device'
 
 // oxlint-disable-next-line typescript/no-inferrable-types
 const status: string = 'pending'
 
 export const DeviceInfo: React.FC = () => {
-  const { device } = useDevice()
+  const { device } = usePillBox()
   if (!device) return null
 
   return (

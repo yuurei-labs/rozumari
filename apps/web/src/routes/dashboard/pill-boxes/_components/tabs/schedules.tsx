@@ -1,10 +1,10 @@
 import { TabsContent } from '@rozumari/ui/components/tabs'
 
 import { Schedules } from '@/routes/dashboard/_components/schedule'
-import { useDevice } from '@/routes/dashboard/pill-boxes/_hooks/use-device'
+import { usePillBox } from '@/routes/dashboard/pill-boxes/_components/_context'
 
 export const SchedulesTab: React.FC = () => {
-  const { device } = useDevice()
+  const { device } = usePillBox()
   if (!device) return null
 
   return (

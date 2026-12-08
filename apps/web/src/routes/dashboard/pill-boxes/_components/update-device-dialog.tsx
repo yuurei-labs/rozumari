@@ -26,7 +26,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 
 import { api } from '@/lib/runtime'
-import { useDevice } from '@/routes/dashboard/pill-boxes/_hooks/use-device'
+import { usePillBox } from '@/routes/dashboard/pill-boxes/_components/_context'
 
 const updateDeviceForm = FormBuilder.empty
   .add('name', UpdateDeviceDto.Input.fields.name)
@@ -72,7 +72,7 @@ function UpdateDeviceFormSubmit({
 }
 
 export const UpdateDeviceDialog: React.FC = () => {
-  const { device } = useDevice()
+  const { device } = usePillBox()
 
   const [isOpen, setIsOpen] = useState(false)
 

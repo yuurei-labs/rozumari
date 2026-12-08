@@ -1,3 +1,5 @@
+import gc
+
 from lib.api import Api
 from lib.schedule import Schedule
 from lib.singleton import Singleton
@@ -22,14 +24,40 @@ class SyncSchedule(Singleton):
             True if the response contains a valid schedule list and the local
             schedules are updated successfully; otherwise, False.
         """
-        today = self._utils.get_current_time()
-        today_str = f"{today[0]:04d}-{today[1]:02d}-{today[2]:02d}"
+        resp = None
+        data = None
 
-        resp = await self._api.get("/api/schedules/today", query={"date": today_str})
-        data = resp.get("data")
-        if not resp or not isinstance(data, list):
+        try:
+            gc.collect()
+
+            today = self._utils.get_current_time()
+            today_str = f"{today[0]:04d}-{today[1]:02d}-{today[2]:02d}"
+
+            del today
+            gc.collect()
+
+            resp = await self._api.get(
+                "/api/schedules/today",
+                query={"date": today_str},
+            )
+            if not isinstance(resp, dict):
+                return False
+
+            data = resp.get("data")
+            if not isinstance(data, list):
+                return False
+
+            self._schedule.update(data)
+            return True
+
+        except:
             return False
 
-        self._schedule.update(data)
+        finally:
+            if data is not None:
+                del data
 
-        return True
+            if resp is not None:
+                del resp
+
+            gc.collect()

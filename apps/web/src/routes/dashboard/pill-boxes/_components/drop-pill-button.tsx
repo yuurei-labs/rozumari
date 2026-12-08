@@ -15,10 +15,9 @@ import {
 import { MinusIcon, PillIcon, PlusIcon } from '@rozumari/ui/components/icons'
 import { Typography } from '@rozumari/ui/components/typography'
 import { cn } from '@rozumari/ui/lib/utils'
-import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 
-import { api } from '@/lib/runtime'
+import { usePillBox } from '@/routes/dashboard/pill-boxes/_components/_context'
 
 interface DropItemConfig {
   slot: string
@@ -28,21 +27,13 @@ interface DropItemConfig {
 export const DropPillButton: React.FC<{
   id: DeviceId
   compartments: readonly CompartmentSchema[]
-}> = ({ id, compartments }) => {
+}> = () => {
+  const { ws, device } = usePillBox()
+
   const [isOpen, setIsOpen] = useState(false)
   const [selectedItems, setSelectedItems] = useState<
     Record<string, DropItemConfig>
   >({})
-
-  const handleCloseModal = () => {
-    setIsOpen(false)
-    setTimeout(() => setSelectedItems({}), 150)
-  }
-
-  const dropMutation = useMutation({
-    ...api.device.emit.mutationOptions({ params: { id } }),
-    onSuccess: handleCloseModal,
-  })
 
   const toggleSelectSlot = (compartment: CompartmentSchema) => {
     setSelectedItems((prev) => {
@@ -81,15 +72,20 @@ export const DropPillButton: React.FC<{
 
   const handleConfirmDrop = () => {
     const payload = Object.values(selectedItems)
-    if (payload.length === 0) return
+    if (payload.length === 0 || ws?.readyState !== WebSocket.OPEN) return
 
-    dropMutation.mutate({
-      action: 'drop',
-      payload,
-    })
+    ws.send(
+      JSON.stringify({
+        action: 'drop',
+        payload,
+      })
+    )
+
+    setIsOpen(false)
+    setTimeout(() => setSelectedItems({}), 150)
   }
 
-  const availableCompartments = compartments.filter(
+  const availableCompartments = device?.compartments.filter(
     (c) => c.medicine && c.capacity > 0
   )
 
@@ -112,7 +108,7 @@ export const DropPillButton: React.FC<{
         </DialogHeader>
 
         <div className='flex max-h-[50vh] flex-col gap-3 overflow-y-auto p-1'>
-          {availableCompartments.length === 0 ? (
+          {availableCompartments?.length === 0 ? (
             <Typography
               variant='p'
               className='text-center text-muted-foreground'
@@ -120,7 +116,7 @@ export const DropPillButton: React.FC<{
               No available compartments with pills.
             </Typography>
           ) : (
-            availableCompartments.map((item) => {
+            availableCompartments?.map((item) => {
               const isSelected = !!selectedItems[item.position]
               const currentDropQty = selectedItems[item.position]?.quantity ?? 1
 
@@ -190,11 +186,9 @@ export const DropPillButton: React.FC<{
           <DialogClose render={<Button variant='ghost'>Cancel</Button>} />
           <Button
             onClick={handleConfirmDrop}
-            disabled={
-              Object.keys(selectedItems).length === 0 || dropMutation.isPending
-            }
+            disabled={Object.keys(selectedItems).length === 0}
           >
-            {dropMutation.isPending ? 'Dropping...' : 'Confirm Drop'}
+            Confirm Drop
           </Button>
         </DialogFooter>
       </DialogContent>
