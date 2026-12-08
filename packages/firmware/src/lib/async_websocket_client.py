@@ -89,7 +89,7 @@ class AsyncWebsocketClient:
         self._stream = None
         self.sock = None
         self.uri = None
-        self.max_size = None
+        self.max_size = 4096
         self._write_lock = None
         self._head = bytearray(2)
         self._ext = bytearray(8)
@@ -103,16 +103,55 @@ class AsyncWebsocketClient:
     async def open(self, new_val=None):
         if new_val is None:
             return self._open
+
         if new_val:
             self._open = True
             return True
+
         self._open = False
+
         stream = self._stream
+        sock = self.sock
+
         self._stream = None
         self.sock = None
+
         if stream is not None:
-            await stream.wait_closed()
+            try:
+                stream.close()
+            except Exception:
+                if sock is not None:
+                    try:
+                        sock.close()
+                    except Exception:
+                        pass
+
+            try:
+                await stream.wait_closed()
+            except Exception:
+                pass
+
+        elif sock is not None:
+            try:
+                sock.close()
+            except Exception:
+                pass
+
         return False
+
+    # async def open(self, new_val=None):
+    #     if new_val is None:
+    #         return self._open
+    #     if new_val:
+    #         self._open = True
+    #         return True
+    #     self._open = False
+    #     stream = self._stream
+    #     self._stream = None
+    #     self.sock = None
+    #     if stream is not None:
+    #         await stream.wait_closed()
+    #     return False
 
     async def close(self, code=None):
         if code is not None and self._open and self._stream is not None:

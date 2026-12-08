@@ -10,6 +10,7 @@ class SyncSchedule(Singleton):
     def __init__(self) -> None:
         """Initialize the API client, time utility, and schedule storage."""
         super().__init__()
+
         self._api = Api()
         self._utils = Utils()
         self._schedule = Schedule()
@@ -28,13 +29,9 @@ class SyncSchedule(Singleton):
         data = None
 
         try:
-            gc.collect()
-
             today = self._utils.get_current_time()
             today_str = f"{today[0]:04d}-{today[1]:02d}-{today[2]:02d}"
-
             del today
-            gc.collect()
 
             resp = await self._api.get(
                 "/api/schedules/today",
@@ -50,7 +47,7 @@ class SyncSchedule(Singleton):
             self._schedule.update(data)
             return True
 
-        except:
+        except Exception:
             return False
 
         finally:
