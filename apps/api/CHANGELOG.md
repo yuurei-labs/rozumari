@@ -1,3 +1,10 @@
+## @rozumari/api@0.2.10
+
+### Patch Changes
+
+- Migrate SSE to Websocket
+- Implement Websocket for mobile app
+
 ## @rozumari/api@0.2.9
 
 ### Patch Changes

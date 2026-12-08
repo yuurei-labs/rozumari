@@ -1,3 +1,10 @@
+## @rozumari/firmware@0.2.14
+
+### Patch Changes
+
+- Migrate SSE to Websocket
+- Implement Websocket for mobile app
+
 ## @rozumari/firmware@0.2.13
 
 ### Bug Fixes
