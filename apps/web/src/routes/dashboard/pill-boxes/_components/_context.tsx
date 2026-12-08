@@ -7,7 +7,7 @@ import { useQuery } from '@tanstack/react-query'
 import * as React from 'react'
 
 import { api } from '@/lib/runtime'
-import { getBaseUrl } from '@/lib/utils'
+import { getApiUrl } from '@/lib/utils'
 
 type PillBoxContextValue = {
   ws: WebSocket | null
@@ -63,7 +63,7 @@ function PillBoxProvider({
       if (disposed) return
 
       socket = new WebSocket(
-        `${getBaseUrl().replace('http', 'ws')}/ws?topic=${id}`
+        `${getApiUrl().replace('http', 'ws')}/ws?topic=${id}`
       )
 
       socket.addEventListener('open', () => {
