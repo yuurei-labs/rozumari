@@ -1,3 +1,11 @@
+## @rozumari/web@0.2.14
+
+### Bug Fixes
+
+- Update device info not sync
+- Update device not update default value in form
+- Cached old device info
+
 ## @rozumari/web@0.2.13
 
 ### Bug Fixes
