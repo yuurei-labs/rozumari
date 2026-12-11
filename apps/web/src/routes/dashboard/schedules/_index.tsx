@@ -9,6 +9,9 @@ export const meta: Route.MetaFunction = () =>
   createMetadata({
     title: 'Schedules',
     description: 'Manage schedules for your devices.',
+    openGraph: {
+      url: '/dashboard/schedules',
+    },
   })
 
 export default function SchedulesPage() {

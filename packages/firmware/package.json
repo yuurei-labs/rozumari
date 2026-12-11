@@ -1,10 +1,9 @@
 {
   "name": "@rozumari/firmware",
-  "version": "0.2.16",
+  "version": "0.2.19",
   "private": false,
   "main": "src/main.py",
   "scripts": {
-    "board": "uv run scripts/board.py",
     "clean": "git clean -xdf .venv src/**/__pycache__",
     "config": "uv run mpremote edit data/config.json",
     "start": "uv run mpremote mount src exec --no-follow \"exec(open('/remote/main.py').read())\" repl",

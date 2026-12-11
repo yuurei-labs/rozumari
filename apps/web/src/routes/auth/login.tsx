@@ -15,6 +15,9 @@ export const meta: Route.MetaFunction = () =>
   createMetadata({
     title: 'Login',
     description: 'Login to your account to access all features.',
+    openGraph: {
+      url: '/login',
+    },
   })
 
 export default function LoginPage() {

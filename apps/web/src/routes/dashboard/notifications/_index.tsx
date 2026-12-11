@@ -16,6 +16,9 @@ export const meta: Route.MetaFunction = () =>
     title: 'Notifications',
     description:
       'Stay up to date with your medication schedule, refills, and care plan.',
+    openGraph: {
+      url: '/dashboard/notifications',
+    },
   })
 
 export default function NotificationsPage() {

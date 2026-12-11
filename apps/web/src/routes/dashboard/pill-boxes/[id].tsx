@@ -16,6 +16,9 @@ export const meta: Route.MetaFunction = ({ params }) =>
   createMetadata({
     title: `Pill Box - ${params.id}`,
     description: `View and manage pill box ${params.id} details, notifications, and schedules.`,
+    openGraph: {
+      url: `/dashboard/pill-boxes/${params.id}`,
+    },
   })
 
 export default function DevicesShowPage({ params }: Route.ComponentProps) {
