@@ -22,7 +22,7 @@ export const resendLayer = Layer.effect(
           ),
           HttpClientRequest.acceptJson,
           HttpClientRequest.bodyJson({
-            from: 'Rozumari <rozumari@tiesen.id.vn>',
+            from: env.RESEND_FROM,
             to: options.to,
             subject: options.subject,
             html: options.html,
