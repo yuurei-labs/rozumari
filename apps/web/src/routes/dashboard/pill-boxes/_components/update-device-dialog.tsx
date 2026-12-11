@@ -80,11 +80,11 @@ function UpdateDeviceFormSubmit({
 }
 
 export const UpdateDeviceDialog: React.FC = () => {
-  const { device } = usePillBox()
+  const { device, timestamp } = usePillBox()
 
   const [isOpen, setIsOpen] = useState(false)
 
-  if (!device) return null
+  if (!device || !timestamp) return null
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
@@ -93,10 +93,8 @@ export const UpdateDeviceDialog: React.FC = () => {
       </DialogTrigger>
 
       <updateDeviceForm.Provider
-        defaultValues={{
-          name: device.name ?? '',
-          position: device.position ?? '',
-        }}
+        key={timestamp.toString()}
+        defaultValues={device}
       >
         <DialogContent>
           <DialogHeader>

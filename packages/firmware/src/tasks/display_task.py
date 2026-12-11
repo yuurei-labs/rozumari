@@ -18,7 +18,6 @@ class DisplayTask(Singleton):
         super().__init__()
 
         self._lcd = ST7735()
-        self._config = Config().device
         self._utils = Utils()
 
         self._schedule = Schedule()
@@ -34,8 +33,9 @@ class DisplayTask(Singleton):
         """
         self._lcd.fill(ST7735.BLACK)
 
-        name = self._config.get("name", self._config.get("model"))
-        position = self._config.get("position")
+        device = Config().device
+        name = device.get("name", device.get("model"))
+        position = device.get("position")
 
         self._lcd.text(
             pos=(4, 4),
