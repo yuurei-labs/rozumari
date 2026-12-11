@@ -1,3 +1,9 @@
+## @rozumari/mobile@0.2.19
+
+### Patch Change
+
+- Update url
+
 ## @rozumari/mobile@0.2.18
 
 ### Patch Changes

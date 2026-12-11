@@ -1,3 +1,11 @@
+## @rozumari/firmware@0.2.17
+
+### Bug Fixes
+
+- Update device info not sync
+- Update device not update default value in form
+- Cached old device info
+
 ## @rozumari/firmware@0.2.16
 
 ### Bug Fixes
