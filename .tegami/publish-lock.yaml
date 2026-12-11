@@ -10,23 +10,23 @@ core:packages:
     updated: false
   - id: npm:@rozumari/oxlint
     updated: false
-  - id: npm:@rozumari/api
-    updated: false
   - id: npm:@rozumari/github
     updated: false
-  - changelogIds:
-      - 2026-12-11-mxia76hl.md
-    id: npm:@rozumari/web
-    updated: true
+  - id: npm:@rozumari/tsconfig
+    updated: false
   - changelogIds:
       - 2026-12-11-mxia76hl.md
     id: npm:@rozumari/firmware
     updated: true
-  - id: npm:@rozumari/tsconfig
-    updated: false
   - changelogIds:
       - 2026-12-11-mxib0dif.md
     id: npm:@rozumari/mobile
+    updated: true
+  - id: npm:@rozumari/api
+    updated: false
+  - changelogIds:
+      - 2026-12-11-mxia76hl.md
+    id: npm:@rozumari/web
     updated: true
   - id: npm:@rozumari/ui
     updated: false
@@ -39,12 +39,12 @@ core:packages:
 npm:packages:
   - id: npm:rozumari
   - id: npm:@rozumari/oxlint
-  - id: npm:@rozumari/api
   - id: npm:@rozumari/github
-  - id: npm:@rozumari/web
-  - id: npm:@rozumari/firmware
   - id: npm:@rozumari/tsconfig
+  - id: npm:@rozumari/firmware
   - id: npm:@rozumari/mobile
+  - id: npm:@rozumari/api
+  - id: npm:@rozumari/web
   - id: npm:@rozumari/ui
   - id: npm:@rozumari/lib
   - id: npm:@rozumari/contract
