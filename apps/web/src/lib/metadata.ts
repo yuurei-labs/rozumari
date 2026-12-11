@@ -75,6 +75,7 @@ export const createMetadata = (override: Metadata = {}): MetaDescriptor[] => {
           alt: image.alt,
         }))
       : []),
+    { property: 'og:image', content: '/open-graph.png' },
 
     // Twitter Card Metadata
     { name: 'twitter:card', content: 'summary_large_image' },
@@ -83,12 +84,13 @@ export const createMetadata = (override: Metadata = {}): MetaDescriptor[] => {
     ...(override.openGraph?.images && override.openGraph.images.length > 0
       ? [{ name: 'twitter:image', content: override.openGraph.images[0]?.url }]
       : []),
+    { name: 'twitter:image', content: '/open-graph.png' },
 
     // Additional Metadata
     { rel: 'canonical', href: url },
     {
       name: 'google-site-verification',
-      content: 'IxxbL_t4Uj36PsfajteCHNpV6Ln9fr7WCkxmzFjW_ms',
+      content: 'H8p73q-7tbfT_kaZELHvoftTGJeYiCNKhQTvnLnn39Q',
     },
   ]
 }
