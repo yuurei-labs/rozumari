@@ -27,6 +27,9 @@ export const meta: Route.MetaFunction = ({ params }) =>
   createMetadata({
     title: `Notification ${params.id}`,
     description: `Details for notification ${params.id}`,
+    openGraph: {
+      url: `/dashboard/notifications/${params.id}`,
+    },
   })
 
 export default function NotificationDetailsPage({

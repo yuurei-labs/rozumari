@@ -16,7 +16,12 @@ import { DashboardSidebar } from '@/routes/dashboard/_components/dashboard-sideb
 import type { Route } from './+types/__root'
 
 export const meta: Route.MetaFunction = () =>
-  createMetadata({ title: 'Dashboard' })
+  createMetadata({
+    title: 'Dashboard',
+    openGraph: {
+      url: '/dashboard',
+    },
+  })
 
 export default function DashboardRoot() {
   const { status } = useSession()

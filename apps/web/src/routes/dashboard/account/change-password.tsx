@@ -7,6 +7,9 @@ export const meta: Route.MetaFunction = () =>
   createMetadata({
     title: 'Change Password',
     description: 'Update your password to keep your account secure.',
+    openGraph: {
+      url: '/dashboard/account/change-password',
+    },
   })
 
 export default function ChangePasswordPage() {

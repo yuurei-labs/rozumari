@@ -14,6 +14,9 @@ export const meta: Route.MetaFunction = () =>
   createMetadata({
     title: 'Reset Password',
     description: 'Reset your password by entering your new password.',
+    openGraph: {
+      url: '/forgot-password/reset',
+    },
   })
 
 export default function ResetPasswordPage() {

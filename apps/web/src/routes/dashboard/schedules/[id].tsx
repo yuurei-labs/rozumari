@@ -41,6 +41,9 @@ export const meta: Route.MetaFunction = ({ params }) =>
   createMetadata({
     title: `Schedule Details - ${params.id}`,
     description: `View schedule details for schedule ID ${params.id}.`,
+    openGraph: {
+      url: `/dashboard/schedules/${params.id}`,
+    },
   })
 
 const statusVariantMap = {

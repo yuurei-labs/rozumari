@@ -74,12 +74,7 @@ export const DropPillButton: React.FC<{
     const payload = Object.values(selectedItems)
     if (payload.length === 0 || ws?.readyState !== WebSocket.OPEN) return
 
-    ws.send(
-      JSON.stringify({
-        action: 'drop',
-        payload,
-      })
-    )
+    ws.send(JSON.stringify({ action: 'drop', payload }))
 
     setIsOpen(false)
     setTimeout(() => setSelectedItems({}), 150)

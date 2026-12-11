@@ -34,6 +34,9 @@ export const meta: Route.MetaFunction = () =>
   createMetadata({
     title: 'Account',
     description: 'View your account details and manage your profile picture.',
+    openGraph: {
+      url: '/dashboard/account',
+    },
   })
 
 export default function AccountPage() {
