@@ -22,6 +22,9 @@ export const meta: Route.MetaFunction = () =>
   createMetadata({
     title: 'Users',
     description: 'Manage user accounts, roles, and access.',
+    openGraph: {
+      url: '/dashboard/users',
+    },
   })
 
 const ROLE_VARIANTS = {

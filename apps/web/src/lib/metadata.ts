@@ -69,12 +69,12 @@ export const createMetadata = (override: Metadata = {}): MetaDescriptor[] => {
     { property: 'og:type', content: 'website' },
     { property: 'og:url', content: url },
     ...(override.openGraph?.images
-      ? override.openGraph.images.map((image) => ({
-          property: 'og:image',
-          content: image.url,
-          alt: image.alt,
-        }))
-      : []),
+      ? override.openGraph.images.map((image) => [
+          { property: 'og:image', content: image.url },
+          { property: 'og:image:alt', content: image.alt },
+        ])
+      : []
+    ).flat(),
     { property: 'og:image', content: '/open-graph.png' },
 
     // Twitter Card Metadata
@@ -91,6 +91,10 @@ export const createMetadata = (override: Metadata = {}): MetaDescriptor[] => {
     {
       name: 'google-site-verification',
       content: 'H8p73q-7tbfT_kaZELHvoftTGJeYiCNKhQTvnLnn39Q',
+    },
+    {
+      name: 'fb:app_id',
+      content: '1066087413042456',
     },
   ]
 }

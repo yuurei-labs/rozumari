@@ -24,6 +24,9 @@ export const meta: Route.MetaFunction = () =>
   createMetadata({
     title: 'Pill Boxes',
     description: 'Manage your pill-boxes, check status, and handle refills.',
+    openGraph: {
+      url: '/dashboard/pill-boxes',
+    },
   })
 
 const STATUS_VARIANTS = {

@@ -13,6 +13,9 @@ export const meta: Route.MetaFunction = () =>
   createMetadata({
     title: 'Register',
     description: 'Create an account to access all features.',
+    openGraph: {
+      url: '/register',
+    },
   })
 
 export default function RegisterPage() {
