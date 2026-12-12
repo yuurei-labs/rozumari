@@ -1,55 +1,46 @@
 core:changelogs:
-  - content: "---\npackages:\n  npm:@rozumari/firmware:\n    type: patch\n  npm:@rozumari/mobile:\n    type: patch\n---\n\n## Patch Changes\n\n- Added notifi dialog to lcd\n"
-    filename: 2026-12-12-mxk0be8k.md
-    v: 0.0.0
-  - content: "---\npackages:\n  npm:@rozumari/api:\n    type: patch\n  npm:@rozumari/web:\n    type: patch\n  npm:@rozumari/ui:\n    type: patch\n---\n\n## Patch Changes\n\n- Send sync schedule command if updated / created schedule is today\n"
-    filename: 2026-12-12-mxjwfkaz.md
+  - content: "---\npackages:\n  npm:@rozumari/mobile:\n    type: patch\n  npm:@rozumari/firmware:\n    type: patch\n---\n\n## Patch Changes\n\n- Trigger build\n"
+    filename: 2026-12-12-mxk0wdfm.md
     v: 0.0.0
 core:packages:
   - id: npm:rozumari
     updated: false
-  - id: npm:@rozumari/github
-    updated: false
   - id: npm:@rozumari/oxlint
     updated: false
+  - id: npm:@rozumari/tsconfig
+    updated: false
+  - id: npm:@rozumari/github
+    updated: false
+  - id: npm:@rozumari/eda
+    updated: false
   - changelogIds:
-      - 2026-12-12-mxk0be8k.md
+      - 2026-12-12-mxk0wdfm.md
     id: npm:@rozumari/mobile
     updated: true
   - changelogIds:
-      - 2026-12-12-mxjwfkaz.md
-    id: npm:@rozumari/web
-    updated: true
-  - changelogIds:
-      - 2026-12-12-mxjwfkaz.md
-    id: npm:@rozumari/api
-    updated: true
-  - id: npm:@rozumari/tsconfig
-    updated: false
-  - id: npm:@rozumari/eda
-    updated: false
-  - id: npm:@rozumari/lib
-    updated: false
-  - changelogIds:
-      - 2026-12-12-mxjwfkaz.md
-    id: npm:@rozumari/ui
-    updated: true
-  - id: npm:@rozumari/contract
-    updated: false
-  - changelogIds:
-      - 2026-12-12-mxk0be8k.md
+      - 2026-12-12-mxk0wdfm.md
     id: npm:@rozumari/firmware
     updated: true
+  - id: npm:@rozumari/api
+    updated: false
+  - id: npm:@rozumari/web
+    updated: false
+  - id: npm:@rozumari/contract
+    updated: false
+  - id: npm:@rozumari/lib
+    updated: false
+  - id: npm:@rozumari/ui
+    updated: false
 npm:packages:
   - id: npm:rozumari
-  - id: npm:@rozumari/github
   - id: npm:@rozumari/oxlint
-  - id: npm:@rozumari/mobile
-  - id: npm:@rozumari/web
-  - id: npm:@rozumari/api
   - id: npm:@rozumari/tsconfig
+  - id: npm:@rozumari/github
   - id: npm:@rozumari/eda
+  - id: npm:@rozumari/mobile
+  - id: npm:@rozumari/firmware
+  - id: npm:@rozumari/api
+  - id: npm:@rozumari/web
+  - id: npm:@rozumari/contract
   - id: npm:@rozumari/lib
   - id: npm:@rozumari/ui
-  - id: npm:@rozumari/contract
-  - id: npm:@rozumari/firmware

@@ -1,3 +1,9 @@
+## @rozumari/firmware@0.2.21
+
+### Patch Changes
+
+- Trigger build
+
 ## @rozumari/firmware@0.2.20
 
 ### Patch Changes
