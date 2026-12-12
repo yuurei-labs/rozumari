@@ -37,7 +37,7 @@ function SaveDeviceFormSubmit({
   const { t } = useTranslation(['common', 'pill-box'])
 
   const { api } = useRuntime()
-  const { ws, isLoading, device, refetch } = usePillBox()
+  const { isLoading, device, refetch } = usePillBox()
   if (isLoading) return
 
   const handleSubmit = updateDeviceForm.useSubmit(
@@ -45,19 +45,7 @@ function SaveDeviceFormSubmit({
       api.device.update.mutateEffect({ params: { id: device.id }, payload }),
     {
       onSuccess: async () => {
-        const { data } = await refetch()
-        if (ws?.readyState === WebSocket.OPEN && data?.device) {
-          ws.send(
-            JSON.stringify({
-              action: 'sync_info',
-              payload: {
-                name: data.device.name,
-                position: data.device.position,
-              },
-            })
-          )
-        }
-
+        await refetch()
         setIsOpen(false)
         toast.success(t('pill-box:details.device.update.messages.success'))
       },

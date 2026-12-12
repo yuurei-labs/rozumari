@@ -10,7 +10,6 @@ import * as Layer from 'effect/Layer'
 
 import { DeviceRepository } from '@/modules/device/application/ports/device.repository'
 import { ServerContext } from '@/shared/application/server.context'
-import { StreamService } from '@/shared/application/services/stream.service'
 
 export class UpdateDeviceUseCase extends Context.Service<
   UpdateDeviceUseCase,
@@ -26,7 +25,6 @@ export class UpdateDeviceUseCase extends Context.Service<
 >()('device/application/UpdateDeviceUseCase', {
   make: Effect.gen(function* make() {
     const deviceRepository = yield* DeviceRepository
-    const streamService = yield* StreamService
 
     const serverContext = yield* ServerContext
 
@@ -58,11 +56,6 @@ export class UpdateDeviceUseCase extends Context.Service<
           name: updatedDevice.name,
           position: updatedDevice.position,
         }
-
-        yield* streamService.publish(
-          updatedDevice.id,
-          JSON.stringify({ action: 'sync_info', payload })
-        )
 
         serverContext.publish(
           device.id,
