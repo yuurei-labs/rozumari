@@ -37,7 +37,7 @@ export class CreateScheduleUseCase extends Context.Service<
     const scheduleRepository = yield* ScheduleRepository
     const deviceService = yield* DeviceService
 
-    const serverContext = yield* ServerContext
+    const serverContext = yield* Effect.serviceOption(ServerContext)
 
     return {
       execute: Effect.fn(function* execute(input) {
@@ -91,8 +91,8 @@ export class CreateScheduleUseCase extends Context.Service<
         const includesToday = dates.some((date) =>
           Equal.equals(date, DateTime.formatIsoDate(now))
         )
-        if (includesToday)
-          serverContext.publish(
+        if (includesToday && serverContext._tag === 'Some')
+          serverContext.value.publish(
             input.deviceId,
             JSON.stringify({ action: 'sync_schedule', payload: {} })
           )

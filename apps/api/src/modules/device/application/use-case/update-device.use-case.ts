@@ -26,7 +26,7 @@ export class UpdateDeviceUseCase extends Context.Service<
   make: Effect.gen(function* make() {
     const deviceRepository = yield* DeviceRepository
 
-    const serverContext = yield* ServerContext
+    const serverContext = yield* Effect.serviceOption(ServerContext)
 
     return {
       execute: Effect.fn(function* execute({ id, ...input }) {
@@ -57,10 +57,11 @@ export class UpdateDeviceUseCase extends Context.Service<
           position: updatedDevice.position,
         }
 
-        serverContext.publish(
-          device.id,
-          JSON.stringify({ action: 'sync_info', payload })
-        )
+        if (serverContext._tag === 'Some')
+          serverContext.value.publish(
+            device.id,
+            JSON.stringify({ action: 'sync_info', payload })
+          )
 
         return {
           id: updatedDevice.id,

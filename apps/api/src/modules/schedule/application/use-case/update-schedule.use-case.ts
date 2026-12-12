@@ -41,7 +41,7 @@ export class UpdateScheduleUseCase extends Context.Service<
     const scheduleRepository = yield* ScheduleRepository
     const deviceService = yield* DeviceService
 
-    const serverContext = yield* ServerContext
+    const serverContext = yield* Effect.serviceOption(ServerContext)
 
     // Helper 1: Fetch and validate schedule existence and status
     const getAndValidateSchedule = Effect.fn(function* getAndValidateSchedule(
@@ -167,8 +167,8 @@ export class UpdateScheduleUseCase extends Context.Service<
           DateTime.formatIsoDate(now),
           updatedSchedule.date
         )
-        if (isToday)
-          serverContext.publish(
+        if (isToday && serverContext._tag === 'Some')
+          serverContext.value.publish(
             found.device.id,
             JSON.stringify({ action: 'sync_schedule', payload: {} })
           )
