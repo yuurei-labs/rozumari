@@ -49,7 +49,7 @@
       "react-native-svg": "~15.16.0"
     },
     "i18n": {
-      "i18next": "^27.2.11",
+      "i18next": "^27.2.12",
       "react-i18next": "^18.0.3"
     },
     "effect": {
