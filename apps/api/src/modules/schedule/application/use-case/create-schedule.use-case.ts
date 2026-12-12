@@ -5,7 +5,9 @@ import type { CurrentTimeZone } from 'effect/DateTime'
 
 import { CurrentUser } from '@rozumari/contract/auth/middleware'
 import * as Context from 'effect/Context'
+import * as DateTime from 'effect/DateTime'
 import * as Effect from 'effect/Effect'
+import * as Equal from 'effect/Equal'
 import * as Layer from 'effect/Layer'
 
 import { DeviceService } from '@/modules/device/application/ports/device.service'
@@ -15,6 +17,7 @@ import { ScheduleItem } from '@/modules/schedule/domain/entities/schedule-item.e
 import { Schedule } from '@/modules/schedule/domain/entities/schedule.entity'
 import { validateMedicineQuantities } from '@/modules/schedule/domain/services/medicine-quantity.policy'
 import { validateAndExpandScheduleDates } from '@/modules/schedule/domain/services/schedule-policy'
+import { ServerContext } from '@/shared/application/server.context'
 import { withTransaction } from '@/shared/utils'
 
 export class CreateScheduleUseCase extends Context.Service<
@@ -34,10 +37,14 @@ export class CreateScheduleUseCase extends Context.Service<
     const scheduleRepository = yield* ScheduleRepository
     const deviceService = yield* DeviceService
 
+    const serverContext = yield* Effect.serviceOption(ServerContext)
+
     return {
       execute: Effect.fn(function* execute(input) {
         const { userId } = yield* CurrentUser
-        const dates = yield* validateAndExpandScheduleDates(input)
+
+        const now = yield* DateTime.nowInCurrentZone
+        const dates = yield* validateAndExpandScheduleDates(now, input)
 
         const existingSchedules =
           yield* scheduleRepository.findManyPendingByDeviceId({
@@ -76,11 +83,21 @@ export class CreateScheduleUseCase extends Context.Service<
           return { schedule, items }
         })
 
-        return yield* Effect.gen(function* tx() {
+        yield* Effect.gen(function* tx() {
           yield* scheduleRepository.save(results.map((r) => r.schedule))
           yield* scheduleItemRepository.save(results.flatMap((r) => r.items))
-          return results
         }).pipe(withTransaction)
+
+        const includesToday = dates.some((date) =>
+          Equal.equals(date, DateTime.formatIsoDate(now))
+        )
+        if (includesToday && serverContext._tag === 'Some')
+          serverContext.value.publish(
+            input.deviceId,
+            JSON.stringify({ action: 'sync_schedule', payload: {} })
+          )
+
+        return results
       }),
     }
   }),

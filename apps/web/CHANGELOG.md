@@ -1,3 +1,9 @@
+## @rozumari/web@0.2.16
+
+### Patch Changes
+
+- Send sync schedule command if updated / created schedule is today
+
 ## @rozumari/web@0.2.15
 
 ### Bug Fixes

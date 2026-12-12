@@ -1,11 +1,19 @@
 import asyncio
 import gc
 
+from lib.i18n import translate as _t
 from lib.logger import Logger
 from lib.schedule import Schedule
 from lib.singleton import Singleton
 from lib.utils import Utils
 from services.drop import Drop
+from tasks.display_task import DisplayTask
+from tasks.subcribe_task import SubcribeTask
+
+try:
+    from typing import Literal
+except:
+    pass
 
 
 class ScheduleTask(Singleton):
@@ -17,6 +25,9 @@ class ScheduleTask(Singleton):
         self._utils = Utils()
         self._schedule = Schedule()
         self._schedule.load()
+
+        self._display = DisplayTask()
+        self._subscribe = SubcribeTask()
 
     async def execute(self) -> None:
         """Run the schedule processing loop.
@@ -49,28 +60,32 @@ class ScheduleTask(Singleton):
                         )
 
                         items = s.get("items", [])
+                        self._show_schedule_dialog("info", items)
 
-                        self._schedule.update_status(s_id, "processing")
-                        if await self._drop.execute(items):
+                        if await self._subscribe.run_http(self._drop, items):
                             self._schedule.update_status(s_id, "completed")
                             if self._drop.optional_failures:
                                 self._logger.warning(
                                     f"Schedule [{s_id}] completed with optional failures: "
                                     f"{[i.get('slot') for i in self._drop.optional_failures]}"
                                 )
+                                self._show_schedule_dialog("warning", items, timeout=3)
                             else:
                                 self._logger.info(
                                     f"Schedule [{s_id}] completed successfully!"
                                 )
+                                self._show_schedule_dialog("success", items, timeout=3)
                         else:
                             self._schedule.update_status(s_id, "failed")
                             self._logger.error(
                                 f"Schedule [{s_id}] failed! Required items failed: "
                                 f"{[i.get('slot') for i in self._drop.required_failures]}"
                             )
+                            self._show_schedule_dialog("error", items, timeout=3)
 
             except Exception as e:
                 self._logger.error(f"Error in ScheduleTask loop: {e}")
+                self._show_schedule_dialog("error", items, timeout=3)
             finally:
                 gc.collect()
 
@@ -80,3 +95,20 @@ class ScheduleTask(Singleton):
                 sleep_time = 60
 
             await asyncio.sleep(sleep_time)
+
+    def _show_schedule_dialog(
+        self,
+        level: "Literal['info', 'success', 'error', 'warning']",
+        items: list,
+        timeout: int | None = None,
+    ) -> None:
+        self._display.show_dialog(level, timeout=timeout)
+
+        self._display._lcd.text(
+            pos=(0, 30),
+            text=_t("dialog_schedule"),
+            color=self._display._lcd.WHITE,
+            center=True,
+        )
+
+        self._display.render_items(items, start_y=45, max_items=5)

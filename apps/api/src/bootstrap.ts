@@ -10,6 +10,7 @@ import { FacebookProvider } from '@/modules/auth/infrastructure/services/provide
 import { GithubProvider } from '@/modules/auth/infrastructure/services/providers/github.provider'
 import { GoogleProvider } from '@/modules/auth/infrastructure/services/providers/google.provider'
 import { TwitterProvider } from '@/modules/auth/infrastructure/services/providers/twitter.provider'
+import { ServerContext } from '@/shared/application/server.context'
 import { env } from '@/shared/env'
 
 const routes = AppModule.createHttp({
@@ -20,10 +21,8 @@ const routes = AppModule.createHttp({
     new GoogleProvider(env.AUTH_GOOGLE_ID, env.AUTH_GOOGLE_SECRET),
     new TwitterProvider(env.AUTH_TWITTER_ID, env.AUTH_TWITTER_SECRET),
   ],
-})
-
-const { handler } = HttpRouter.toWebHandler(
-  Layer.provide(routes, [
+}).pipe(
+  Layer.provide([
     HttpRouter.cors({
       allowedOrigins:
         env.VERCEL_ENV === 'preview' && env.VERCEL_BRANCH_URL
@@ -47,24 +46,30 @@ const { handler } = HttpRouter.toWebHandler(
 
     HttpServer.layerServices,
     BunCrypto.layer,
-  ]),
-  { disableLogger: true }
+  ])
 )
+
+let webHandler:
+  | ReturnType<typeof HttpRouter.toWebHandler>['handler']
+  | undefined
 
 Bun.serve<{ topic: string }>({
   fetch: (request, server) => {
     const url = new URL(request.url)
     if (url.pathname === '/ws') {
       const topic = url.searchParams.get('topic') ?? 'default'
-      const success = server.upgrade(request, {
-        data: { topic },
-      })
+      const success = server.upgrade(request, { data: { topic } })
 
       if (!success)
         return new Response('WebSocket upgrade failed', { status: 400 })
     }
 
-    return handler(request, {} as never)
+    webHandler ??= HttpRouter.toWebHandler(
+      Layer.provide(routes, ServerContext.layer(server)),
+      { disableLogger: env.NODE_ENV === 'production' }
+    ).handler
+
+    return webHandler(request, {} as never)
   },
 
   websocket: {

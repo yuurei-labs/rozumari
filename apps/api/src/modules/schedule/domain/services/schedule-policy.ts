@@ -5,20 +5,22 @@ import * as Effect from 'effect/Effect'
 import { expandDateRange } from '@/modules/schedule/domain/utils/expand-date-range'
 
 export const validateAndExpandScheduleDates = Effect.fn(
-  function* validateAndExpandScheduleDates(input: {
-    startDate: string
-    endDate: string
-    time: string
-    daysOfWeek: readonly number[]
-  }) {
-    const now = yield* DateTime.nowInCurrentZone
+  function* validateAndExpandScheduleDates(
+    now: DateTime.Zoned,
+    data: {
+      startDate: string
+      endDate: string
+      time: string
+      daysOfWeek: readonly number[]
+    }
+  ) {
     const timeZone = yield* DateTime.CurrentTimeZone
 
-    const startDate = DateTime.makeZoned(`${input.startDate}T${input.time}`, {
+    const startDate = DateTime.makeZoned(`${data.startDate}T${data.time}`, {
       timeZone,
       adjustForTimeZone: true,
     })
-    const endDate = DateTime.makeZoned(`${input.endDate}T${input.time}`, {
+    const endDate = DateTime.makeZoned(`${data.endDate}T${data.time}`, {
       timeZone,
       adjustForTimeZone: true,
     })
@@ -41,9 +43,9 @@ export const validateAndExpandScheduleDates = Effect.fn(
         new ScheduleInvalid({ message: 'Start date is after end date' })
       )
 
-    return input.startDate === input.endDate
-      ? [input.startDate]
-      : expandDateRange(input.startDate, input.endDate, input.daysOfWeek)
+    return data.startDate === data.endDate
+      ? [data.startDate]
+      : expandDateRange(data.startDate, data.endDate, data.daysOfWeek)
   }
 )
 
@@ -59,9 +61,14 @@ export const validateScheduleIsPending = (status: string) => {
 }
 
 export const validateTargetDateTime = Effect.fn(
-  function* validateTargetDateTime(targetDate: string, targetTime: string) {
-    const now = yield* DateTime.nowInCurrentZone
-    const target = DateTime.makeZoned(`${targetDate}T${targetTime}`, {
+  function* validateTargetDateTime(
+    now: DateTime.Zoned,
+    data: {
+      targetDate: string
+      targetTime: string
+    }
+  ) {
+    const target = DateTime.makeZoned(`${data.targetDate}T${data.targetTime}`, {
       timeZone: yield* DateTime.CurrentTimeZone,
       adjustForTimeZone: true,
     })
