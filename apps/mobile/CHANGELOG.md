@@ -1,3 +1,15 @@
+## @rozumari/mobile@0.2.23
+
+### Patch Changes
+
+- Trigger build
+
+## @rozumari/mobile@0.2.22
+
+### Patch Changes
+
+- Added notifi dialog to lcd
+
 ## @rozumari/mobile@0.2.21
 
 ### Patch Change

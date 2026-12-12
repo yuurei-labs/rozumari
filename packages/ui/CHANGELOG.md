@@ -1,3 +1,9 @@
+## @rozumari/ui@0.2.9
+
+### Patch Changes
+
+- Send sync schedule command if updated / created schedule is today
+
 ## @rozumari/ui@0.2.8
 
 ### Patch Changes

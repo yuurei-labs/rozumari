@@ -38,24 +38,13 @@ function UpdateDeviceFormSubmit({
 }: Readonly<{ id: DeviceId; setIsOpen: (open: boolean) => void }>) {
   const isPending = updateDeviceForm.useValue((s) => s.isPending)
 
-  const { ws, refetch } = usePillBox()
+  const { refetch } = usePillBox()
 
   const handleSubmit = updateDeviceForm.useSubmit(
     (payload) => api.device.update.mutate({ params: { id }, payload }),
     {
       onSuccess: async () => {
-        const { data } = await refetch()
-        if (ws?.readyState === WebSocket.OPEN && data?.device)
-          ws.send(
-            JSON.stringify({
-              action: 'sync_info',
-              payload: {
-                name: data.device.name,
-                position: data.device.position,
-              },
-            })
-          )
-
+        await refetch()
         toast.success('Device updated')
         setIsOpen(false)
       },

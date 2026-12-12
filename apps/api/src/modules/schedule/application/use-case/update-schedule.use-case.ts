@@ -2,12 +2,13 @@ import type { DeviceNotFound } from '@rozumari/contract/device/schemas/device.er
 import type { UpdateScheduleDto } from '@rozumari/contract/schedule/dto/update-schedule.dto'
 import type { ScheduleInvalid } from '@rozumari/contract/schedule/schemas/schedule.error'
 import type { ScheduleId } from '@rozumari/contract/schedule/schemas/schedule.schema'
-import type * as DateTime from 'effect/DateTime'
 
 import { CurrentUser } from '@rozumari/contract/auth/middleware'
 import { ScheduleNotFound } from '@rozumari/contract/schedule/schemas/schedule.error'
 import * as Context from 'effect/Context'
+import * as DateTime from 'effect/DateTime'
 import * as Effect from 'effect/Effect'
+import * as Equal from 'effect/Equal'
 import * as Layer from 'effect/Layer'
 
 import { DeviceService } from '@/modules/device/application/ports/device.service'
@@ -20,6 +21,7 @@ import {
   validateScheduleIsPending,
   validateTargetDateTime,
 } from '@/modules/schedule/domain/services/schedule-policy'
+import { ServerContext } from '@/shared/application/server.context'
 import { withTransaction } from '@/shared/utils'
 
 export class UpdateScheduleUseCase extends Context.Service<
@@ -38,6 +40,8 @@ export class UpdateScheduleUseCase extends Context.Service<
     const scheduleItemRepository = yield* ScheduleItemRepository
     const scheduleRepository = yield* ScheduleRepository
     const deviceService = yield* DeviceService
+
+    const serverContext = yield* Effect.serviceOption(ServerContext)
 
     // Helper 1: Fetch and validate schedule existence and status
     const getAndValidateSchedule = Effect.fn(function* getAndValidateSchedule(
@@ -115,9 +119,10 @@ export class UpdateScheduleUseCase extends Context.Service<
       execute: Effect.fn(function* execute({ id, ...input }) {
         const { found, schedule } = yield* getAndValidateSchedule(id)
 
-        const targetDateStr = input.date ?? found.date
-        const targetTimeStr = input.time ?? found.time
-        yield* validateTargetDateTime(targetDateStr, targetTimeStr)
+        const now = yield* DateTime.nowInCurrentZone
+        const targetDate = input.date ?? found.date
+        const targetTime = input.time ?? found.time
+        yield* validateTargetDateTime(now, { targetDate, targetTime })
 
         const itemsToValidate =
           input.items.length > 0 ? input.items : found.items
@@ -141,24 +146,34 @@ export class UpdateScheduleUseCase extends Context.Service<
 
         const updatedSchedule = Schedule.make({
           ...schedule,
-          date: targetDateStr,
-          time: targetTimeStr,
+          date: targetDate,
+          time: targetTime,
           status: input.status ?? found.status,
         })
 
         const { itemsToDelete, itemsToSave, shouldUpdate } =
           prepareItemsMutation(updatedSchedule.id, found.items, input.items)
 
-        return yield* Effect.gen(function* tx() {
+        yield* Effect.gen(function* tx() {
           if (itemsToDelete.length > 0)
             yield* scheduleItemRepository.delete(itemsToDelete)
 
           yield* scheduleRepository.save(updatedSchedule)
 
           if (shouldUpdate) yield* scheduleItemRepository.save(itemsToSave)
-
-          return { id: updatedSchedule.id }
         }).pipe(withTransaction)
+
+        const isToday = Equal.equals(
+          DateTime.formatIsoDate(now),
+          updatedSchedule.date
+        )
+        if (isToday && serverContext._tag === 'Some')
+          serverContext.value.publish(
+            found.device.id,
+            JSON.stringify({ action: 'sync_schedule', payload: {} })
+          )
+
+        return { id: updatedSchedule.id }
       }),
     }
   }),
