@@ -8,6 +8,7 @@ from lib.i18n import translate as _t
 from lib.logger import Logger
 from lib.picozero import pico_led
 from lib.singleton import Singleton
+from modules.st7735 import ST7735
 from services.drop import Drop
 from services.sync_schedule import SyncSchedule
 from tasks.display_task import DisplayTask
@@ -15,6 +16,13 @@ from tasks.display_task import DisplayTask
 
 class SubcribeTask(Singleton):
     """Process realtime commands received through WebSocket."""
+
+    MESSAGES = {  # noqa: RUF012
+        "led": "dialog_action_led",
+        "sync_info": "dialog_action_sync_info",
+        "sync_schedule": "dialog_action_sync_schedule",
+        "drop": "dialog_action_drop",
+    }
 
     def __init__(self) -> None:
         """Initialize the subscription task."""
@@ -26,6 +34,7 @@ class SubcribeTask(Singleton):
 
         self._ws: AsyncWebsocketClient | None = None
         self._connected_once = False
+        self._http_in_progress = False
 
         self._url = (
             self._config.api.get("url", "").replace("https", "wss")
@@ -38,12 +47,15 @@ class SubcribeTask(Singleton):
 
         Automatically reconnects when the connection is interrupted.
         """
-        self._logger.info("Subcribe processor task started after 5 seconds.")
-        await asyncio.sleep(5)
+        self._logger.info("Subcribe processor task started after 3 seconds.")
+        await asyncio.sleep(3)
 
         while True:
             client = None
             connecting = True
+
+            while self._http_in_progress:
+                await asyncio.sleep_ms(100)
 
             if self._connected_once:
                 self._logger.info("Reconnecting in 3 seconds...")
@@ -71,6 +83,9 @@ class SubcribeTask(Singleton):
                 self._connected_once = True
 
                 while await client.open():
+                    if self._http_in_progress:
+                        break
+
                     message = await client.recv()
                     if message is None:
                         break
@@ -82,7 +97,9 @@ class SubcribeTask(Singleton):
                     gc.collect()
 
             except Exception as e:
-                if connecting:
+                if self._http_in_progress:
+                    self._logger.info(f"WebSocket paused for HTTP: {e}")
+                elif connecting:
                     self._logger.error(f"WebSocket connect failed: {e}")
                     self._set_status(_t("lcd_ws_failed"), self._display._lcd.RED)
                 else:
@@ -90,20 +107,24 @@ class SubcribeTask(Singleton):
                     self._set_status(_t("lcd_ws_lost"), self._display._lcd.RED)
 
             finally:
-                self._ws = None
+                if not self._http_in_progress:
+                    if self._ws is client:
+                        self._ws = None
 
-                if client is not None:
-                    try:
-                        await client.close()
-                    except Exception:
-                        pass
+                    if client is not None:
+                        try:
+                            await client.close()
+                        except Exception:
+                            pass
 
                 del client
                 gc.collect()
 
+            while self._http_in_progress:
+                await asyncio.sleep_ms(100)
             await asyncio.sleep(3)
 
-    async def _run_http(self, service, *args):
+    async def run_http(self, service, *args):
         """Execute an HTTP operation without an active WebSocket connection.
 
         Args:
@@ -113,32 +134,26 @@ class SubcribeTask(Singleton):
         Returns:
             The result returned by the service.
         """
-        client = self._ws
+        if self._http_in_progress:
+            raise RuntimeError("Another HTTP operation is already in progress")
 
+        client = self._ws
         if client is None:
             return await service.execute(*args)
 
-        await client.close()
+        self._http_in_progress = True
         self._ws = None
-        gc.collect()
 
         try:
+            await client.close()
+            gc.collect()
+
             return await service.execute(*args)
         finally:
             gc.collect()
-            self._logger.info("Reconnecting WebSocket...")
-            self._set_status(_t("lcd_reconnecting_ws"))
 
-            try:
-                await client.handshake(self._url)
-                self._ws = client
-
-                self._logger.info("WebSocket reconnected")
-                self._set_status(_t("lcd_reconnected_ws"))
-            except Exception as e:
-                self._logger.error(f"WebSocket reconnect failed: {e}")
-                self._set_status(_t("lcd_ws_failed"), self._display._lcd.RED)
-                raise
+            self._logger.info("HTTP operation completed")
+            self._http_in_progress = False
 
     async def _on_message(self, msg: str) -> None:
         """Parse and execute an incoming WebSocket command.
@@ -154,17 +169,18 @@ class SubcribeTask(Singleton):
 
             action = command.get("action")
             self._logger.info(f"Received action: {action}")
+            if action not in self.MESSAGES:
+                return
+
+            self._show_info_dialog(_t(self.MESSAGES[action]), action != "drop")
 
             if action == "led":
                 value = int(command.get("payload", "0"))
                 pico_led.value = value
 
-                await self._emit(
-                    {
-                        "type": "success",
-                        "content": "Led: {}".format("ON" if value else "OFF"),
-                    }
-                )
+                msg = _t("dialog_led_on" if value else "dialog_led_off")
+                self._show_result_dialog(True, msg)
+                await self._emit({"type": "success", "content": msg})
 
             elif action == "sync_info":
                 await self._emit(
@@ -179,15 +195,20 @@ class SubcribeTask(Singleton):
                 position = payload.get("position", "")
 
                 if not name or not position:
-                    return
+                    self._show_result_dialog(False, _t("dialog_invalid_device_info"))
+                    return await self._emit(
+                        {
+                            "type": "error",
+                            "content": _t("emit_sync_info_failed"),
+                        }
+                    )
 
                 self._config.update(
                     "device",
                     {"name": name, "position": position},
                 )
 
-                self._display.layout()
-
+                self._show_result_dialog(True, _t("dialog_sync_info_success"))
                 await self._emit(
                     {
                         "type": "success",
@@ -203,10 +224,9 @@ class SubcribeTask(Singleton):
                     }
                 )
 
-                synced = await self._run_http(SyncSchedule())
-
-                if synced:
+                if await self.run_http(SyncSchedule()):
                     self._logger.info("Schedule synced!")
+                    self._show_result_dialog(True, _t("dialog_sync_success"))
                     await self._emit(
                         {
                             "type": "success",
@@ -215,6 +235,7 @@ class SubcribeTask(Singleton):
                     )
                 else:
                     self._logger.error("Schedule sync failed!")
+                    self._show_result_dialog(False, _t("dialog_sync_failed"))
                     await self._emit(
                         {
                             "type": "error",
@@ -231,7 +252,6 @@ class SubcribeTask(Singleton):
                 )
 
                 raw_items = command.get("payload", [])
-
                 if not isinstance(raw_items, list):
                     raise ValueError("Drop payload must be a list")
 
@@ -241,12 +261,13 @@ class SubcribeTask(Singleton):
                     if isinstance(item, dict) and item.get("slot")
                 ]
 
+                self._show_drop_items(items)
+
                 await asyncio.sleep_ms(500)
 
-                success = await self._run_http(Drop(), items)
-
-                if success:
+                if await self.run_http(Drop(), items):
                     self._logger.info("Drop success!")
+                    self._show_result_dialog(True, _t("dialog_drop_success"))
                     await self._emit(
                         {
                             "type": "success",
@@ -255,12 +276,29 @@ class SubcribeTask(Singleton):
                     )
                 else:
                     self._logger.error("Drop failed!")
+                    self._show_result_dialog(False, _t("dialog_drop_failed"))
                     await self._emit(
                         {
                             "type": "error",
                             "content": _t("emit_drop_failed"),
                         }
                     )
+
+        except Exception as e:
+            self._logger.error(f"Command {action} failed: {e}")
+
+            if action in self.MESSAGES:
+                self._show_result_dialog(False, _t("dialog_operation_failed"))
+
+                try:
+                    await self._emit(
+                        {
+                            "type": "error",
+                            "content": f"Command failed: {action}",
+                        }
+                    )
+                except Exception:
+                    pass
 
         finally:
             gc.collect()
@@ -310,3 +348,37 @@ class SubcribeTask(Singleton):
 
         lcd = self._display._lcd
         lcd.fill_rect(pos=(0, 120), size=(160, 8), color=lcd.BLACK)
+
+    def _show_info_dialog(self, message: str, center_y: bool = False) -> None:
+        """Show an information dialog while a command is processing."""
+        self._display.show_dialog("info")
+        self._display._lcd.text(
+            pos=(0, center_y and 56 or 32),
+            text=message,
+            color=ST7735.WHITE,
+            center=True,
+        )
+
+    def _show_result_dialog(self, success: bool, message: str) -> None:
+        """Show a success or error dialog for three seconds."""
+        level = "success" if success else "error"
+        self._display.show_dialog(level, timeout=3)
+
+        self._display._lcd.text(
+            pos=(0, 56),
+            text=message,
+            color=ST7735.WHITE,
+            center=True,
+        )
+
+    def _show_drop_items(self, items: list) -> None:
+        """Render the drop items as a compact table."""
+        self._display.show_dialog("info")
+        self._display._lcd.text(
+            pos=(0, 30),
+            text=_t("dialog_drop"),
+            color=ST7735.WHITE,
+            center=True,
+        )
+
+        self._display.render_items(items, start_y=45, max_items=6)

@@ -11,8 +11,20 @@ from modules.button import Button
 from modules.st7735 import ST7735
 from services.gen_link_qr import GenLinkQr
 
+try:
+    from typing import Literal
+except:
+    pass
+
 
 class DisplayTask(Singleton):
+    COLORS = {  # noqa: RUF012
+        "info": ST7735.BLUE,
+        "success": ST7735.GREEN,
+        "warning": ST7735.YELLOW,
+        "error": ST7735.RED,
+    }
+
     def __init__(self) -> None:
         """Initialize the display task and its dependencies."""
         super().__init__()
@@ -25,6 +37,9 @@ class DisplayTask(Singleton):
 
         self._button = Button()
         self._gen_link_qr = GenLinkQr()
+
+        self._is_dialog: bool = False
+        self._dialog_task: asyncio.Task | None = None
 
     def layout(self) -> None:
         """Initialize the LCD layout and render the initial screen.
@@ -56,6 +71,38 @@ class DisplayTask(Singleton):
         self._last_schedule_snapshot = []
         self._render_schedule(force=True)
 
+    def show_dialog(
+        self,
+        level: "Literal['info', 'success', 'error','warning']" = "info",
+        timeout: int | None = None,
+    ) -> None:
+        self._is_dialog = True
+
+        if self._dialog_task is not None:
+            self._dialog_task.cancel()
+            self._dialog_task = None
+
+        if timeout is not None:
+            self._dialog_task = asyncio.create_task(self._dialog_timeout_task(timeout))
+
+        self._lcd.fill(ST7735.BLACK)
+
+        color = self.COLORS.get(level, ST7735.WHITE)
+        self._lcd.rect(pos=(4, 4), size=(152, 112), color=color)
+        self._lcd.text(
+            pos=(0, 12), text=_t(f"dialog_{level}"), color=color, center=True
+        )
+
+    def close_dialog(self) -> None:
+        self._is_dialog = False
+
+        task = self._dialog_task
+        self._dialog_task = None
+        if task is not None and task is not asyncio.current_task():
+            task.cancel()
+
+        self.layout()
+
     async def execute(self) -> None:
         """Run the main display loop.
 
@@ -65,15 +112,16 @@ class DisplayTask(Singleton):
         last_gc_ms = time.ticks_ms()
 
         while True:
-            self._render_time()
-            self._render_schedule()
+            if self._is_dialog == False:
+                self._render_time()
+                self._render_schedule()
 
-            if self._button.check_long_press(5000):
-                await self._on_long_press_5s()
+                if self._button.check_long_press(5000):
+                    await self._on_long_press_5s()
 
-            if time.ticks_diff(time.ticks_ms(), last_gc_ms) >= 60_000:
-                gc.collect()
-                last_gc_ms = time.ticks_ms()
+                if time.ticks_diff(time.ticks_ms(), last_gc_ms) >= 60_000:
+                    gc.collect()
+                    last_gc_ms = time.ticks_ms()
 
             await asyncio.sleep(1)
 
@@ -182,8 +230,6 @@ class DisplayTask(Singleton):
             status = str(s.get("status", "pending")).lower()
             if status == "pending":
                 color = ST7735.YELLOW
-            elif status == "processing":
-                color = ST7735.CYAN
             elif status == "completed":
                 color = ST7735.GREEN
             elif status == "failed":
@@ -195,6 +241,44 @@ class DisplayTask(Singleton):
             self._lcd.text(pos=(4, y), text=info_str, color=ST7735.WHITE)
             self._lcd.text(pos=(100, y), text=_t(f"status_{status}"), color=color)
             y += 12
+
+    def render_items(self, items: list[dict], start_y: int = 30, max_items: int = 5):
+        """Render a list of medicine items on the LCD.
+
+        Displays each item's slot, medicine name, and quantity.
+        Shows the remaining item count when the list exceeds max_items.
+
+        Args:
+            items: List of medicine items to display.
+            start_y: Y-coordinate of the first item.
+            max_items: Maximum number of items to display.
+        """
+        horizontal_padding = 12
+        text_width = self._lcd.size()[0] - horizontal_padding * 2
+
+        for index, item in enumerate(items[:max_items]):
+            y = start_y + index * 10
+            name = item.get("medicine") or "-"
+            quantity = item.get("quantity")
+
+            label = str(name)
+            if quantity is not None:
+                label = f"{label} x{quantity}"
+
+            self._lcd.text(
+                pos=(horizontal_padding, y),
+                text=f"{item.get('slot', '-')}: {label}"[: text_width // 8],
+                color=ST7735.WHITE,
+            )
+
+        remaining = len(items) - max_items
+        if remaining > 0:
+            self._lcd.text(
+                pos=(0, start_y + max_items * 10),
+                text=f"+{remaining} more",
+                color=ST7735.YELLOW,
+                center=True,
+            )
 
     def _draw_qr_matrix(self, matrix: list[list[bool]]) -> None:
         """Render a QR code matrix on the LCD.
@@ -246,3 +330,17 @@ class DisplayTask(Singleton):
 
             y = offset_y + r * scale
             self._lcd.blit(x=offset_x, y=y, w=qr_pixel_size, h=scale, data=row_buf)
+
+    async def _dialog_timeout_task(self, timeout: int) -> None:
+        try:
+            for remaining in range(timeout, 0, -1):
+                self._lcd.text(
+                    pos=(0, 104),
+                    text=f"{remaining}s",
+                    color=ST7735.WHITE,
+                    center=True,
+                )
+                await asyncio.sleep(1)
+            self.close_dialog()
+        except asyncio.CancelledError:
+            pass

@@ -4,6 +4,7 @@ import time
 from machine import Pin
 from micropython import const
 
+from lib.api import Api
 from lib.config import Config
 from lib.constants import (
     BUZZER,
@@ -53,6 +54,7 @@ class Drop(Singleton):
         self._logger = Logger("Drop")
         self._config = Config()
         self._notify = Notify()
+        self._api = Api()
 
         self._servos: dict[str, Servo] = {
             "0-0": Servo(SERVO00),
@@ -139,6 +141,7 @@ class Drop(Singleton):
             msg = _t("notify_required_failures", count=len(self.required_failures))
 
             self._logger.error(msg)
+            await self._update_schedule_status(schedule_id, "failed")
             await self._notify.send(
                 level="error",
                 title=_t(
@@ -187,6 +190,7 @@ class Drop(Singleton):
                     msg = _t("notify_untaken")
                     self._logger.error(msg)
                     self._stepper_discard.rotate(1 / 16, direction="ccw")
+                    await self._update_schedule_status(schedule_id, "failed")
                     await self._notify.send(
                         level="error",
                         title=_t("notify_medicine_not_taken"),
@@ -234,6 +238,7 @@ class Drop(Singleton):
             )
 
         self._logger.info("Medicine schedule cycle completed successfully!")
+        await self._update_schedule_status(schedule_id, "completed")
         return True
 
     def _on_pill_drop(self, pin: Pin) -> None:
@@ -361,3 +366,15 @@ class Drop(Singleton):
 
         finally:
             servo.off()
+
+    async def _update_schedule_status(
+        self, schedule_id: str | None, status: str
+    ) -> None:
+        """Update schedule status when a schedule ID is provided."""
+        if not schedule_id:
+            return
+
+        await self._api.post(
+            f"/api/schedules/{schedule_id}/update-status",
+            body={"status": status},
+        )
