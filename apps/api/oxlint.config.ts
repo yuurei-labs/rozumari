@@ -19,5 +19,12 @@ export default defineConfig({
         'typescript/no-empty-object-type': 'off',
       },
     },
+
+    {
+      files: ['**/*.provider.ts'],
+      rules: {
+        'no-unused-private-class-members': 'off',
+      },
+    },
   ],
 })
