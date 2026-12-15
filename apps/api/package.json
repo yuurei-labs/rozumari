@@ -1,7 +1,7 @@
 {
   "name": "@rozumari/api",
   "version": "0.2.11",
-  "private": false,
+  "private": true,
   "bin": "./dist/cli.mjs",
   "type": "module",
   "main": "./dist/bootstrap.mjs",
