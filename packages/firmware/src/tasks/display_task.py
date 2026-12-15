@@ -243,16 +243,6 @@ class DisplayTask(Singleton):
             y += 12
 
     def render_items(self, items: list[dict], start_y: int = 30, max_items: int = 5):
-        """Render a list of medicine items on the LCD.
-
-        Displays each item's slot, medicine name, and quantity.
-        Shows the remaining item count when the list exceeds max_items.
-
-        Args:
-            items: List of medicine items to display.
-            start_y: Y-coordinate of the first item.
-            max_items: Maximum number of items to display.
-        """
         horizontal_padding = 12
         text_width = self._lcd.size()[0] - horizontal_padding * 2
 

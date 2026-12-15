@@ -20,20 +20,6 @@ class Api(Singleton):
     async def request(
         self, method: str, path: str, *, data: dict | None = None
     ) -> dict:
-        """Send an HTTP request and parse the JSON response.
-
-        Args:
-            method: HTTP request method.
-            path: API endpoint path.
-            data: Optional JSON request payload.
-
-        Returns:
-            Parsed JSON response, or an empty dictionary if the response is empty.
-
-        Raises:
-            OSError: If the connection fails or the server returns an HTTP error.
-            ValueError: If the response contains invalid JSON.
-        """
         gc.collect()
         body = json.dumps(data) if data is not None else None
         reader, writer = await self._open_stream(method, path, body=body)
@@ -52,38 +38,12 @@ class Api(Singleton):
             gc.collect()
 
     async def get(self, path: str, *, query: dict | None = None) -> dict:
-        """Send an HTTP GET request.
-
-        Args:
-            path: API endpoint path.
-            query: Optional query parameters.
-
-        Returns:
-            Parsed JSON response.
-
-        Raises:
-            OSError: If the connection fails or the server returns an HTTP error.
-            ValueError: If the response contains invalid JSON.
-        """
         if query:
             params = "&".join(f"{k}={v}" for k, v in query.items())
             path = f"{path}?{params}"
         return await self.request("GET", path)
 
     async def post(self, path: str, *, body: dict | None = None) -> dict:
-        """Send an HTTP POST request.
-
-        Args:
-            path: API endpoint path.
-            body: Optional JSON request payload.
-
-        Returns:
-            Parsed JSON response.
-
-        Raises:
-            OSError: If the connection fails or the server returns an HTTP error.
-            ValueError: If the response contains invalid JSON.
-        """
         return await self.request("POST", path, data=body)
 
     def _parse_url(self, path: str) -> tuple[str, int, str, bool]:
@@ -118,22 +78,6 @@ class Api(Singleton):
         body: str | None = None,
         extra_headers: dict | None = None,
     ) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
-        """Establish an HTTP connection and send a request.
-
-        Args:
-            method: HTTP request method.
-            path: API endpoint path.
-            body: Optional serialized request body.
-            extra_headers: Optional additional HTTP headers.
-
-        Returns:
-            A tuple containing the response reader and connection writer.
-            The caller is responsible for closing the writer.
-
-        Raises:
-            OSError: If the connection fails or the server returns an HTTP error.
-            ValueError: If the response status code is invalid.
-        """
         host, port, req_path, is_ssl = self._parse_url(path)
 
         reader, writer = await asyncio.open_connection(

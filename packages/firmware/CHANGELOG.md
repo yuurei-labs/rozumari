@@ -1,3 +1,12 @@
+## @rozumari/firmware@0.2.22
+
+### Patch Changes
+
+- Bump deps
+- Remove bot and ai
+- Fix auth check in update schedule status
+- Clean up
+
 ## @rozumari/firmware@0.2.21
 
 ### Patch Changes

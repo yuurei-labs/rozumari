@@ -12,6 +12,7 @@ import type { IBaseRepository } from '@/shared/application/repositories/base.rep
 interface IScheduleRepository extends IBaseRepository<Schedule> {
   readonly findWithItems: (options: {
     userId?: UserId
+    deviceId?: DeviceId
     scheduleId: ScheduleId
   }) => Effect<ScheduleAggregateSchema | null>
 

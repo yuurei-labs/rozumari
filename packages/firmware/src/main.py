@@ -32,8 +32,15 @@ class Main(Singleton):
         self._config.load()
 
         self._logger = Logger("Prog")
-        self._wifi = WiFi(self._config.device.get("name", ""))
-        self._ble = BLE(self._config.device.get("name", ""))
+
+        name = str(
+            self._config.device.get("name")
+            or self._config.device.get("model")
+            or "Rozumari"
+        )
+        self._wifi = WiFi(name)
+        self._ble = BLE(name)
+
         self._utils = Utils()
         self._lcd = ST7735()
 
