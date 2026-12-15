@@ -1,8 +1,3 @@
-try:
-    from collections.abc import Callable
-except:
-    pass
-
 import json
 import time
 
@@ -11,6 +6,11 @@ import network
 from lib.config import Config
 from lib.i18n import translate as _t
 from lib.singleton import Singleton
+
+try:
+    from collections.abc import Callable
+except:
+    pass
 
 
 class BleService(Singleton):

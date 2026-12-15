@@ -87,6 +87,8 @@ export const DrizzleScheduleRepository = Layer.effect(
       findWithItems: Effect.fn(function* findWithItems(opts) {
         const whereClauses = [eq(schedules.id, opts.scheduleId)]
         if (opts.userId) whereClauses.push(eq(schedules.userId, opts.userId))
+        if (opts.deviceId)
+          whereClauses.push(eq(schedules.deviceId, opts.deviceId))
 
         const [row] = yield* db
           .select(selector)

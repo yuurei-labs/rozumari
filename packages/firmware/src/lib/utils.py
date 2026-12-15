@@ -37,17 +37,6 @@ class Utils(Singleton):
         return max(_min, min(_max, value))
 
     def rgb(self, r: int, g: int, b: int, *, invert: bool = False) -> int:
-        """Convert RGB color components into a 16-bit RGB565 value.
-
-        Args:
-            r: Red component (0–255).
-            g: Green component (0–255).
-            b: Blue component (0–255).
-            invert: Whether to swap the red and blue channels.
-
-        Returns:
-            Packed 16-bit RGB565 color value.
-        """
         if invert:
             val = ((b & 0xF8) << 8) | ((g & 0xFC) << 3) | (r >> 3)
         else:

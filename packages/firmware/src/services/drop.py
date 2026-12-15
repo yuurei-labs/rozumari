@@ -22,10 +22,9 @@ from lib.logger import Logger
 from lib.picozero import Servo, Speaker, Stepper
 from lib.singleton import Singleton
 from modules.button import Button
-from services.notify import Notify
 
 try:
-    from typing import TypedDict
+    from typing import Literal, TypedDict
 
     class Item(TypedDict):
         slot: str
@@ -53,7 +52,6 @@ class Drop(Singleton):
 
         self._logger = Logger("Drop")
         self._config = Config()
-        self._notify = Notify()
         self._api = Api()
 
         self._servos: dict[str, Servo] = {
@@ -83,7 +81,7 @@ class Drop(Singleton):
         self._sensor_drop.irq(trigger=DROP_IRQ_TRIGGER, handler=self._on_pill_drop)
 
     async def execute(
-        self, items: "list[Item] | list[dict]", schedule_id: str | None = None
+        self, items: "list[Item]", schedule_id: str | None = None
     ) -> bool:
         """Execute a medicine dispensing cycle.
 
@@ -142,7 +140,7 @@ class Drop(Singleton):
 
             self._logger.error(msg)
             await self._update_schedule_status(schedule_id, "failed")
-            await self._notify.send(
+            await self._send_notify(
                 level="error",
                 title=_t(
                     "notify_schedule_failed" if schedule_id else "notify_drop_failed"
@@ -191,11 +189,13 @@ class Drop(Singleton):
                     self._logger.error(msg)
                     self._stepper_discard.rotate(1 / 16, direction="ccw")
                     await self._update_schedule_status(schedule_id, "failed")
-                    await self._notify.send(
+                    await self._send_notify(
                         level="error",
                         title=_t("notify_medicine_not_taken"),
                         body=msg,
-                        payload={"optional_failures": self.optional_failures},
+                        payload={
+                            "optional_failures": self.optional_failures,
+                        },
                         schedule_id=schedule_id,
                     )
                     return False
@@ -214,7 +214,7 @@ class Drop(Singleton):
             msg = _t("notify_optional_failures", count=len(self.optional_failures))
 
             self._logger.warning(msg)
-            await self._notify.send(
+            await self._send_notify(
                 level="warning",
                 title=_t(
                     "notify_schedule_warning" if schedule_id else "notify_drop_warning"
@@ -226,7 +226,7 @@ class Drop(Singleton):
         else:
             msg = _t("notify_success")
             self._logger.info(msg)
-            await self._notify.send(
+            await self._send_notify(
                 level="info",
                 title=_t(
                     "notify_schedule_completed"
@@ -242,14 +242,6 @@ class Drop(Singleton):
         return True
 
     def _on_pill_drop(self, pin: Pin) -> None:
-        """Handle pill-drop sensor interrupts.
-
-        Applies a 200 ms debounce interval and increments the drop counter
-        when the sensor detects a falling-edge signal.
-
-        Args:
-            pin: The GPIO pin that triggered the interrupt.
-        """
         now = time.ticks_ms()
         if time.ticks_diff(now, self._last_drop_ms) < 200:
             return
@@ -258,14 +250,6 @@ class Drop(Singleton):
             self._drop_count += 1
 
     def _on_pill_check(self, pin: Pin) -> None:
-        """Handle leftover-pill sensor interrupts.
-
-        Applies a 200 ms debounce interval and marks the sensor as triggered
-        when a falling-edge signal is detected.
-
-        Args:
-            pin: The GPIO pin that triggered the interrupt.
-        """
         now = time.ticks_ms()
         if time.ticks_diff(now, self._last_check_ms) < 200:
             return
@@ -368,13 +352,32 @@ class Drop(Singleton):
             servo.off()
 
     async def _update_schedule_status(
-        self, schedule_id: str | None, status: str
+        self, schedule_id: str | None, status: "Literal['completed', 'failed']"
     ) -> None:
-        """Update schedule status when a schedule ID is provided."""
         if not schedule_id:
             return
 
         await self._api.post(
             f"/api/schedules/{schedule_id}/update-status",
             body={"status": status},
+        )
+
+    async def _send_notify(
+        self,
+        *,
+        level: "Literal['info' , 'warning' , 'error']",
+        title: str,
+        body: str,
+        payload: dict | None = None,
+        schedule_id: str | None = None,
+    ):
+        await self._api.post(
+            "/api/notifications/send",
+            body={
+                "level": level,
+                "title": title,
+                "body": body,
+                "payload": payload if payload is not None else {},
+                "scheduleId": schedule_id,
+            },
         )

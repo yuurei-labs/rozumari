@@ -41,6 +41,10 @@ export const InMemoryDeviceRepository = Layer.effect(
           compartments,
         })
       }),
+
+      deleteSchedule: Effect.fn(function* deleteByDeviceId(_deviceId) {
+        yield* Effect.log('deleted')
+      }),
     }
   })
 )

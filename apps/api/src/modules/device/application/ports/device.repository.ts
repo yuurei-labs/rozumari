@@ -13,6 +13,8 @@ interface IDeviceRepository extends IBaseRepository<Device> {
     userId?: UserId
     deviceId: DeviceId
   }) => Effect<DeviceCompartmentsAggregate | null>
+
+  readonly deleteSchedule: (deviceId: DeviceId) => Effect<void>
 }
 
 export class DeviceRepository extends Context.Service<

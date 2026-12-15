@@ -62,6 +62,7 @@ export class UnlinkDeviceUseCase extends Context.Service<
         yield* Effect.gen(function* executeTx() {
           yield* deviceRepository.save(unlinkedDevice)
           yield* compartmentRepository.save(unlinkedCompartments)
+          yield* deviceRepository.deleteSchedule(id)
         }).pipe(withTransaction)
 
         return null

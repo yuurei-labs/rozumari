@@ -9,6 +9,7 @@ import {
   compartments,
   devices,
 } from '@/modules/device/infrastructure/persistence/drizzle/schema'
+import { schedules } from '@/modules/schedule/infrastructure/persistence/drizzle/schema'
 import { DrizzleClient } from '@/shared/infrastructure/persistence/drizzle/drizzle.client'
 import { makeDrizzleRepository } from '@/shared/infrastructure/persistence/drizzle/drizzle.repository'
 
@@ -66,6 +67,13 @@ export const DrizzleDeviceRepository = Layer.effect(
           device: row.devices,
           compartments: row.compartments,
         })
+      }),
+
+      deleteSchedule: Effect.fn(function* deleteByDeviceId(deviceId) {
+        yield* db
+          .delete(schedules)
+          .where(eq(schedules.deviceId, deviceId))
+          .pipe(Effect.orDie)
       }),
     }
   })

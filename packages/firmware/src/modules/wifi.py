@@ -77,9 +77,4 @@ class WiFi(Singleton):
 
     @property
     def is_connected(self) -> bool:
-        """Check whether the Wi-Fi interface is connected.
-
-        Returns:
-            True if connected to a Wi-Fi network, otherwise False.
-        """
         return self._wlan.isconnected()

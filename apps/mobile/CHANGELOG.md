@@ -1,3 +1,12 @@
+## @rozumari/mobile@0.2.24
+
+### Patch Changes
+
+- Bump deps
+- Remove bot and ai
+- Fix auth check in update schedule status
+- Clean up
+
 ## @rozumari/mobile@0.2.23
 
 ### Patch Changes

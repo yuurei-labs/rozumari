@@ -1,3 +1,12 @@
+## @rozumari/ui@0.2.10
+
+### Patch Changes
+
+- Bump deps
+- Remove bot and ai
+- Fix auth check in update schedule status
+- Clean up
+
 ## @rozumari/ui@0.2.9
 
 ### Patch Changes
