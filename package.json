@@ -19,10 +19,10 @@
     "typecheck": "turbo run typecheck"
   },
   "devDependencies": {
-    "oxfmt": "^0.82.0",
-    "oxlint": "^1.97.0",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
     "tegami": "^1.5.0",
-    "tsrs": "^7.1.0-rc.3",
+    "tsrs": "^7.1.0-rc.4",
     "turbo": "^2.11.14"
   },
   "devEngines": {
@@ -59,7 +59,7 @@
       "effect": "^4.2.1"
     },
     "react": {
-      "@types/react": "^19.3.3",
+      "@types/react": "^19.3.4",
       "@types/react-dom": "^19.3.0",
       "react": "19.3.0",
       "react-dom": "19.3.0",

@@ -1,7 +1,7 @@
 import type { DeviceNotFound } from '@rozumari/contract/device/schemas/device.error'
 import type { UpdateScheduleDto } from '@rozumari/contract/schedule/dto/update-schedule.dto'
 
-import { CurrentUser } from '@rozumari/contract/auth/middleware'
+import { CurrentDevice } from '@rozumari/contract/device/middleware'
 import {
   ScheduleInvalid,
   ScheduleNotFound,
@@ -26,7 +26,7 @@ export class UpdateScheduleStatusUseCase extends Context.Service<
     ) => Effect.Effect<
       void,
       ScheduleNotFound | ScheduleInvalid | DeviceNotFound,
-      CurrentUser
+      CurrentDevice
     >
   }
 >()('schedule/application/UpdateScheduleStatusUseCase', {
@@ -41,10 +41,10 @@ export class UpdateScheduleStatusUseCase extends Context.Service<
             new ScheduleInvalid({ message: 'Cannot set status to pending' })
           )
 
-        const { userId, userRole } = yield* CurrentUser
+        const deviceId = yield* CurrentDevice
         const schedule = yield* scheduleRepository.findWithItems({
-          userId: userRole === 'user' ? userId : undefined,
           scheduleId: id,
+          deviceId,
         })
         if (!schedule)
           return yield* Effect.fail(new ScheduleNotFound({ error: { id } }))

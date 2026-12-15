@@ -8,7 +8,6 @@ from lib.utils import Utils
 
 class SyncSchedule(Singleton):
     def __init__(self) -> None:
-        """Initialize the API client, time utility, and schedule storage."""
         super().__init__()
 
         self._api = Api()
@@ -16,15 +15,6 @@ class SyncSchedule(Singleton):
         self._schedule = Schedule()
 
     async def execute(self) -> bool:
-        """Synchronize today's schedules from the backend.
-
-        Retrieves the current date, requests the schedules for that date,
-        and updates the local schedule storage with the returned data.
-
-        Returns:
-            True if the response contains a valid schedule list and the local
-            schedules are updated successfully; otherwise, False.
-        """
         resp = None
         data = None
 

@@ -15,8 +15,6 @@ from tasks.display_task import DisplayTask
 
 
 class SubcribeTask(Singleton):
-    """Process realtime commands received through WebSocket."""
-
     MESSAGES = {  # noqa: RUF012
         "led": "dialog_action_led",
         "sync_info": "dialog_action_sync_info",
@@ -25,7 +23,6 @@ class SubcribeTask(Singleton):
     }
 
     def __init__(self) -> None:
-        """Initialize the subscription task."""
         super().__init__()
 
         self._logger = Logger("Subcribe")
@@ -43,10 +40,6 @@ class SubcribeTask(Singleton):
         )
 
     async def execute(self) -> None:
-        """Connect to WebSocket and process incoming messages.
-
-        Automatically reconnects when the connection is interrupted.
-        """
         self._logger.info("Subcribe processor task started after 3 seconds.")
         await asyncio.sleep(3)
 
@@ -125,15 +118,6 @@ class SubcribeTask(Singleton):
             await asyncio.sleep(3)
 
     async def run_http(self, service, *args):
-        """Execute an HTTP operation without an active WebSocket connection.
-
-        Args:
-            service: Service instance providing an execute method.
-            *args: Arguments passed to the service.
-
-        Returns:
-            The result returned by the service.
-        """
         if self._http_in_progress:
             raise RuntimeError("Another HTTP operation is already in progress")
 
@@ -156,11 +140,6 @@ class SubcribeTask(Singleton):
             self._http_in_progress = False
 
     async def _on_message(self, msg: str) -> None:
-        """Parse and execute an incoming WebSocket command.
-
-        Args:
-            msg: Incoming JSON message.
-        """
         try:
             command = json.loads(msg)
 
@@ -304,23 +283,12 @@ class SubcribeTask(Singleton):
             gc.collect()
 
     async def _emit(self, payload: dict) -> None:
-        """Send a notification through the active WebSocket.
-
-        Args:
-            payload: Notification data to serialize and send.
-        """
         client = self._ws
 
         if client is not None:
             await client.send(json.dumps(payload))
 
     def _set_status(self, status: str, color: int | None = None) -> None:
-        """Display a connection status on the bottom LCD row.
-
-        Args:
-            status: Status text to display.
-            color: Text color. Defaults to white.
-        """
         self._status_id = getattr(self, "_status_id", 0) + 1
 
         lcd = self._display._lcd
@@ -336,11 +304,6 @@ class SubcribeTask(Singleton):
             asyncio.create_task(self._clear_status(self._status_id))
 
     async def _clear_status(self, status_id: int) -> None:
-        """Clear a temporary connection status after five seconds.
-
-        Args:
-            status_id: Identifier of the status to clear.
-        """
         await asyncio.sleep(5)
 
         if self._status_id != status_id:
@@ -350,7 +313,6 @@ class SubcribeTask(Singleton):
         lcd.fill_rect(pos=(0, 120), size=(160, 8), color=lcd.BLACK)
 
     def _show_info_dialog(self, message: str, center_y: bool = False) -> None:
-        """Show an information dialog while a command is processing."""
         self._display.show_dialog("info")
         self._display._lcd.text(
             pos=(0, center_y and 56 or 32),
@@ -360,7 +322,6 @@ class SubcribeTask(Singleton):
         )
 
     def _show_result_dialog(self, success: bool, message: str) -> None:
-        """Show a success or error dialog for three seconds."""
         level = "success" if success else "error"
         self._display.show_dialog(level, timeout=3)
 
@@ -372,7 +333,6 @@ class SubcribeTask(Singleton):
         )
 
     def _show_drop_items(self, items: list) -> None:
-        """Render the drop items as a compact table."""
         self._display.show_dialog("info")
         self._display._lcd.text(
             pos=(0, 30),

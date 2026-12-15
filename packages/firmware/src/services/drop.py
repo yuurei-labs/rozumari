@@ -22,10 +22,9 @@ from lib.logger import Logger
 from lib.picozero import Servo, Speaker, Stepper
 from lib.singleton import Singleton
 from modules.button import Button
-from services.notify import Notify
 
 try:
-    from typing import TypedDict
+    from typing import Literal, TypedDict
 
     class Item(TypedDict):
         slot: str
@@ -41,19 +40,12 @@ DROP_IRQ_TRIGGER = Pin.IRQ_FALLING
 
 class Drop(Singleton):
     def __init__(self) -> None:
-        """Initialize the medicine dispensing system.
-
-        Sets up the servos, stepper motors, sensors, buzzer, button, configuration,
-        and notification services. Registers the pill-drop sensor interrupt.
-        Skips reinitialization when the singleton instance is already initialized.
-        """
         super().__init__()
         if hasattr(self, "_servos"):
             return
 
         self._logger = Logger("Drop")
         self._config = Config()
-        self._notify = Notify()
         self._api = Api()
 
         self._servos: dict[str, Servo] = {
@@ -83,27 +75,8 @@ class Drop(Singleton):
         self._sensor_drop.irq(trigger=DROP_IRQ_TRIGGER, handler=self._on_pill_drop)
 
     async def execute(
-        self, items: "list[Item] | list[dict]", schedule_id: str | None = None
+        self, items: "list[Item]", schedule_id: str | None = None
     ) -> bool:
-        """Execute a medicine dispensing cycle.
-
-        Dispenses the requested quantities from their assigned slots, records
-        optional and required dispensing failures, and aborts if any required
-        item fails.
-
-        After successful dispensing, opens the drawer, waits for the user to
-        take the medicine, and checks for leftover pills. Sends notifications
-        about the dispensing result.
-
-        Args:
-            items: List of medicine items containing slot, medicine name,
-                quantity, and required status.
-            schedule_id: Optional identifier of the associated schedule.
-
-        Returns:
-            True if the dispensing cycle completes without required failures
-            or leftover pills; otherwise, False.
-        """
         self.optional_failures.clear()
         self.required_failures.clear()
 
@@ -142,7 +115,7 @@ class Drop(Singleton):
 
             self._logger.error(msg)
             await self._update_schedule_status(schedule_id, "failed")
-            await self._notify.send(
+            await self._send_notify(
                 level="error",
                 title=_t(
                     "notify_schedule_failed" if schedule_id else "notify_drop_failed"
@@ -191,11 +164,13 @@ class Drop(Singleton):
                     self._logger.error(msg)
                     self._stepper_discard.rotate(1 / 16, direction="ccw")
                     await self._update_schedule_status(schedule_id, "failed")
-                    await self._notify.send(
+                    await self._send_notify(
                         level="error",
                         title=_t("notify_medicine_not_taken"),
                         body=msg,
-                        payload={"optional_failures": self.optional_failures},
+                        payload={
+                            "optional_failures": self.optional_failures,
+                        },
                         schedule_id=schedule_id,
                     )
                     return False
@@ -214,7 +189,7 @@ class Drop(Singleton):
             msg = _t("notify_optional_failures", count=len(self.optional_failures))
 
             self._logger.warning(msg)
-            await self._notify.send(
+            await self._send_notify(
                 level="warning",
                 title=_t(
                     "notify_schedule_warning" if schedule_id else "notify_drop_warning"
@@ -226,7 +201,7 @@ class Drop(Singleton):
         else:
             msg = _t("notify_success")
             self._logger.info(msg)
-            await self._notify.send(
+            await self._send_notify(
                 level="info",
                 title=_t(
                     "notify_schedule_completed"
@@ -242,14 +217,6 @@ class Drop(Singleton):
         return True
 
     def _on_pill_drop(self, pin: Pin) -> None:
-        """Handle pill-drop sensor interrupts.
-
-        Applies a 200 ms debounce interval and increments the drop counter
-        when the sensor detects a falling-edge signal.
-
-        Args:
-            pin: The GPIO pin that triggered the interrupt.
-        """
         now = time.ticks_ms()
         if time.ticks_diff(now, self._last_drop_ms) < 200:
             return
@@ -258,14 +225,6 @@ class Drop(Singleton):
             self._drop_count += 1
 
     def _on_pill_check(self, pin: Pin) -> None:
-        """Handle leftover-pill sensor interrupts.
-
-        Applies a 200 ms debounce interval and marks the sensor as triggered
-        when a falling-edge signal is detected.
-
-        Args:
-            pin: The GPIO pin that triggered the interrupt.
-        """
         now = time.ticks_ms()
         if time.ticks_diff(now, self._last_check_ms) < 200:
             return
@@ -274,15 +233,6 @@ class Drop(Singleton):
             self._check_detected = True
 
     async def _wait_for_user_or_timeout(self, timeout_s: int) -> None:
-        """Wait for the user to acknowledge taking the medicine.
-
-        Monitors the button until it is pressed or the specified timeout
-        expires. Plays a confirmation beep when the button is pressed and
-        periodic reminder beeps while waiting.
-
-        Args:
-            timeout_s: Maximum waiting time in seconds.
-        """
         self._button.clear_pressed()
         start_ms = time.ticks_ms()
         timeout_ms = timeout_s * 1000
@@ -308,21 +258,6 @@ class Drop(Singleton):
     async def _dispense_slot(
         self, slot: str, quantity: int, timeout_s: int = 5
     ) -> bool:
-        """Dispense a specified quantity of pills from a slot.
-
-        Activates the slot's servo and monitors the pill-drop counter until
-        the requested quantity is reached or the timeout expires. Stops the
-        servo between detected drops and always turns it off afterward.
-
-        Args:
-            slot: Identifier of the dispensing slot.
-            quantity: Number of pills to dispense.
-            timeout_s: Maximum time allowed for dispensing, in seconds.
-
-        Returns:
-            True if the requested quantity is dispensed successfully;
-            otherwise, False.
-        """
         servo = self._servos.get(slot)
         if not servo:
             self._logger.error(f"Invalid slot: {slot}")
@@ -368,13 +303,32 @@ class Drop(Singleton):
             servo.off()
 
     async def _update_schedule_status(
-        self, schedule_id: str | None, status: str
+        self, schedule_id: str | None, status: "Literal['completed', 'failed']"
     ) -> None:
-        """Update schedule status when a schedule ID is provided."""
         if not schedule_id:
             return
 
         await self._api.post(
             f"/api/schedules/{schedule_id}/update-status",
             body={"status": status},
+        )
+
+    async def _send_notify(
+        self,
+        *,
+        level: "Literal['info' , 'warning' , 'error']",
+        title: str,
+        body: str,
+        payload: dict | None = None,
+        schedule_id: str | None = None,
+    ):
+        await self._api.post(
+            "/api/notifications/send",
+            body={
+                "level": level,
+                "title": title,
+                "body": body,
+                "payload": payload if payload is not None else {},
+                "scheduleId": schedule_id,
+            },
         )

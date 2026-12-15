@@ -26,7 +26,6 @@ class DisplayTask(Singleton):
     }
 
     def __init__(self) -> None:
-        """Initialize the display task and its dependencies."""
         super().__init__()
 
         self._lcd = ST7735()
@@ -42,10 +41,6 @@ class DisplayTask(Singleton):
         self._dialog_task: asyncio.Task | None = None
 
     def layout(self) -> None:
-        """Initialize the LCD layout and render the initial screen.
-
-        Resets cached display state and renders the current time and schedule.
-        """
         self._lcd.fill(ST7735.BLACK)
 
         device = Config().device
@@ -104,11 +99,6 @@ class DisplayTask(Singleton):
         self.layout()
 
     async def execute(self) -> None:
-        """Run the main display loop.
-
-        Periodically updates the displayed time and schedules, checks for
-        long button presses, and performs garbage collection every 60 seconds.
-        """
         last_gc_ms = time.ticks_ms()
 
         while True:
@@ -126,11 +116,6 @@ class DisplayTask(Singleton):
             await asyncio.sleep(1)
 
     async def _on_long_press_5s(self) -> None:
-        """Handle a button long press by displaying a pairing QR code.
-
-        Generates and displays a QR code, then waits for a button press or
-        a 60-second timeout before restoring the default display layout.
-        """
         self._lcd.fill(ST7735.BLACK)
         self._lcd.text(
             pos=(0, 60), text=_t("lcd_generating_qr"), color=ST7735.CYAN, center=True
@@ -163,14 +148,6 @@ class DisplayTask(Singleton):
         self.layout()
 
     def _render_time(self, force: bool = False) -> None:
-        """Render the current date and time on the LCD.
-
-        Updates only the portions of the display that have changed unless
-        a forced refresh is requested.
-
-        Args:
-            force: Whether to force a complete time display refresh.
-        """
         current = self._utils.get_current_time()
         date_hm = f"{current[2]:02d}-{current[1]:02d}-{current[0]:04d} {current[3]:02d}:{current[4]:02d}"
         date_ss = f"{current[5]:02d}"
@@ -190,14 +167,6 @@ class DisplayTask(Singleton):
             self._lcd.text(pos=(x_seconds, 16), text=date_ss, color=ST7735.CYAN)
 
     def _render_schedule(self, force: bool = False) -> None:
-        """Render the current schedule list on the LCD.
-
-        Displays schedule times, item counts, and status indicators. Skips
-        rendering if the schedule data has not changed unless forced.
-
-        Args:
-            force: Whether to force a schedule display refresh.
-        """
         schedules = self._schedule.schedules
         current_snapshot = [
             (s.get("time"), len(s.get("items", [])), s.get("status")) for s in schedules
@@ -243,16 +212,6 @@ class DisplayTask(Singleton):
             y += 12
 
     def render_items(self, items: list[dict], start_y: int = 30, max_items: int = 5):
-        """Render a list of medicine items on the LCD.
-
-        Displays each item's slot, medicine name, and quantity.
-        Shows the remaining item count when the list exceeds max_items.
-
-        Args:
-            items: List of medicine items to display.
-            start_y: Y-coordinate of the first item.
-            max_items: Maximum number of items to display.
-        """
         horizontal_padding = 12
         text_width = self._lcd.size()[0] - horizontal_padding * 2
 
@@ -281,14 +240,6 @@ class DisplayTask(Singleton):
             )
 
     def _draw_qr_matrix(self, matrix: list[list[bool]]) -> None:
-        """Render a QR code matrix on the LCD.
-
-        Scales and centers the QR code within the display boundaries and
-        draws its modules using RGB565 pixel data.
-
-        Args:
-            matrix: Two-dimensional boolean matrix representing the QR code.
-        """
         self._lcd.fill(ST7735.BLACK)
         size = len(matrix)
 

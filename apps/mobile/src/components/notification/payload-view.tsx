@@ -68,7 +68,7 @@ export function PayloadView(props: { payload: Record<string, unknown> }) {
     Array.isArray(payload.optional_failures) &&
     payload.optional_failures.length > 0
 
-  if (hasRequiredFailures || hasOptionalFailures) {
+  if (hasRequiredFailures || hasOptionalFailures)
     return (
       <View className='gap-4'>
         {hasRequiredFailures && (
@@ -87,7 +87,6 @@ export function PayloadView(props: { payload: Record<string, unknown> }) {
         )}
       </View>
     )
-  }
 
   return (
     <View className='gap-2 rounded-lg bg-muted/50 p-3'>

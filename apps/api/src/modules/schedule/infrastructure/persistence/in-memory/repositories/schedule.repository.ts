@@ -79,6 +79,7 @@ export const InMemoryScheduleRepository = Layer.effect(
           where: {
             id: { eq: opts.scheduleId },
             ...(opts.userId && { userId: { eq: opts.userId } }),
+            ...(opts.deviceId && { deviceId: { eq: opts.deviceId } }),
           },
           limit: 1,
         })

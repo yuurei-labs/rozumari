@@ -17,11 +17,6 @@ _TX_CHAR_UUID = UUID("21F3B000-609B-498B-9079-86AE7AE31A28")
 
 class BLE(Singleton):
     def __init__(self, name: str) -> None:
-        """Initialize the BLE manager and register its GATT services.
-
-        Args:
-            name: Bluetooth device name.
-        """
         super().__init__()
         self._name = name
         self._logger = Logger("BLE")
@@ -50,11 +45,6 @@ class BLE(Singleton):
         self._is_advertising = False
 
     def get_mac(self):
-        """Get the Bluetooth device MAC address.
-
-        Returns:
-            MAC address in uppercase hexadecimal format, or "Unknown" if unavailable.
-        """
         try:
             from bluetooth import BLE as _BLE
 
@@ -64,10 +54,6 @@ class BLE(Singleton):
             return "Unknown"
 
     def start(self) -> None:
-        """Start BLE advertising and the RX processing task.
-
-        Does nothing if BLE advertising is already active.
-        """
         if self._is_advertising:
             return
 
@@ -79,7 +65,6 @@ class BLE(Singleton):
         self._rx_task = loop.create_task(self._rx_loop())
 
     def stop(self) -> None:
-        """Stop BLE advertising, cancel background tasks, and disconnect clients."""
         self._is_advertising = False
 
         if hasattr(self, "_advertising_task") and self._advertising_task:
@@ -100,16 +85,9 @@ class BLE(Singleton):
 
     @property
     def status(self) -> bool:
-        """Return whether BLE advertising is currently active."""
         return self._is_advertising
 
     async def _advertising_loop(self) -> None:
-        """Continuously advertise the BLE service and handle client connections.
-
-        Handles incoming connections, negotiates the MTU, sends the initial
-        configuration, and waits for clients to disconnect. Automatically
-        retries advertising when an unexpected error occurs.
-        """
         config = Config()
         self._name = config.device.get("name", "")
 
@@ -152,11 +130,6 @@ class BLE(Singleton):
                     break
 
     async def _rx_loop(self) -> None:
-        """Continuously listen for incoming BLE write events.
-
-        Reads received characteristic data, decodes UTF-8 messages, and
-        forwards valid messages to the BLE service for execution.
-        """
         while self._is_advertising:
             try:
                 _ = await self._rx_char.written()
@@ -178,11 +151,6 @@ class BLE(Singleton):
                 await asyncio.sleep_ms(100)
 
     def _send(self, msg: str) -> None:
-        """Send a message to all connected BLE clients through notifications.
-
-        Args:
-            msg: Message to encode and transmit as UTF-8 data.
-        """
         if not self._is_advertising or not self._connections:
             return
 
