@@ -135,14 +135,14 @@ class Drop(Singleton):
             )
 
         self._logger.info("Opening drawer...")
-        self._stepper_drawer.rotate(1 / 6, direction="cw")
+        self._stepper_drawer.rotate(1 / 4, direction="cw")
         await asyncio.sleep_ms(300)
 
         self._logger.info(f"Waiting up to {open_timeout}s for user to take medicine...")
         await self._wait_for_user_or_timeout(open_timeout)
 
         self._logger.info("Closing drawer...")
-        self._stepper_drawer.rotate(1 / 6, direction="ccw")
+        self._stepper_drawer.rotate(1 / 4, direction="ccw")
         await asyncio.sleep_ms(300)
 
         self._logger.info(
@@ -153,7 +153,7 @@ class Drop(Singleton):
         self._sensor_check.irq(trigger=DROP_IRQ_TRIGGER, handler=self._on_pill_check)
 
         try:
-            self._stepper_discard.rotate(1 / 16, direction="cw")
+            self._stepper_discard.rotate(1 / 12, direction="cw")
 
             start_check_ms = time.ticks_ms()
             close_timeout_ms = close_timeout * 1000
@@ -162,7 +162,7 @@ class Drop(Singleton):
                 if self._check_detected or self._sensor_check.value() == 0:
                     msg = _t("notify_untaken")
                     self._logger.error(msg)
-                    self._stepper_discard.rotate(1 / 16, direction="ccw")
+                    self._stepper_discard.rotate(1 / 12, direction="ccw")
                     await self._update_schedule_status(schedule_id, "failed")
                     await self._send_notify(
                         level="error",
