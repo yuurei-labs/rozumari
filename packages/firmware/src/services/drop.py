@@ -71,6 +71,7 @@ class Drop(Singleton):
 
         self.optional_failures: list[Item] = []
         self.required_failures: list[Item] = []
+        self._dispensed_items: list[Item] = []
 
         self._sensor_drop.irq(trigger=DROP_IRQ_TRIGGER, handler=self._on_pill_drop)
 
@@ -79,6 +80,7 @@ class Drop(Singleton):
     ) -> bool:
         self.optional_failures.clear()
         self.required_failures.clear()
+        self._dispensed_items.clear()
 
         drop_timeout = int(self._config.timeout.get("drop", 5))
         open_timeout = int(self._config.timeout.get("open", 10))
@@ -90,7 +92,20 @@ class Drop(Singleton):
             quantity = int(item.get("quantity", 1))
             is_required = bool(item.get("isRequired", True))
 
-            if not await self._dispense_slot(slot, quantity, drop_timeout):
+            self._drop_count = 0
+            success = await self._dispense_slot(slot, quantity, drop_timeout)
+
+            if self._drop_count > 0:
+                self._dispensed_items.append(
+                    {
+                        "slot": slot,
+                        "quantity": self._drop_count,
+                        "medicine": medicine,
+                        "isRequired": is_required,
+                    }
+                )
+
+            if not success:
                 typed_item: Item = {
                     "slot": slot,
                     "quantity": quantity,
@@ -114,7 +129,11 @@ class Drop(Singleton):
             msg = _t("notify_required_failures", count=len(self.required_failures))
 
             self._logger.error(msg)
-            await self._update_schedule_status(schedule_id, "failed")
+            await self._update_slot_quantity(self._dispensed_items)
+
+            if schedule_id:
+                await self._update_schedule_status(schedule_id, "failed")
+
             await self._send_notify(
                 level="error",
                 title=_t(
@@ -163,14 +182,17 @@ class Drop(Singleton):
                     msg = _t("notify_untaken")
                     self._logger.error(msg)
                     self._stepper_discard.rotate(1 / 12, direction="ccw")
-                    await self._update_schedule_status(schedule_id, "failed")
+
+                    if schedule_id:
+                        await self._update_schedule_status(schedule_id, "failed")
+
+                    await self._update_slot_quantity(self._dispensed_items)
+
                     await self._send_notify(
                         level="error",
                         title=_t("notify_medicine_not_taken"),
                         body=msg,
-                        payload={
-                            "optional_failures": self.optional_failures,
-                        },
+                        payload={"optional_failures": self.optional_failures},
                         schedule_id=schedule_id,
                     )
                     return False
@@ -213,13 +235,18 @@ class Drop(Singleton):
             )
 
         self._logger.info("Medicine schedule cycle completed successfully!")
-        await self._update_schedule_status(schedule_id, "completed")
+        if schedule_id:
+            await self._update_schedule_status(schedule_id, "completed")
+        else:
+            await self._update_slot_quantity(self._dispensed_items)
+
         return True
 
     def _on_pill_drop(self, pin: Pin) -> None:
         now = time.ticks_ms()
         if time.ticks_diff(now, self._last_drop_ms) < 200:
             return
+
         if pin.value() == 0:
             self._last_drop_ms = now
             self._drop_count += 1
@@ -267,7 +294,6 @@ class Drop(Singleton):
             return True
 
         self._logger.info(f"Slot {slot}: Dispensing {quantity} pill(s)...")
-        self._drop_count = 0
         last_seen_count = 0
         start_ms = time.ticks_ms()
         timeout_ms = timeout_s * 1000
@@ -303,15 +329,39 @@ class Drop(Singleton):
             servo.off()
 
     async def _update_schedule_status(
-        self, schedule_id: str | None, status: "Literal['completed', 'failed']"
+        self, schedule_id: str, status: "Literal['completed', 'failed']"
     ) -> None:
-        if not schedule_id:
-            return
-
         await self._api.post(
             f"/api/schedules/{schedule_id}/update-status",
             body={"status": status},
         )
+
+    async def _update_slot_quantity(self, items: "list[Item]") -> None:
+        quantities = {}
+
+        for item in items:
+            slot = item["slot"]
+            quantity = int(item["quantity"])
+
+            if quantity <= 0:
+                continue
+
+            quantities[slot] = quantities.get(slot, 0) + quantity
+
+        if not quantities:
+            return
+
+        slots = [
+            {"position": slot, "capacity": quantity}
+            for slot, quantity in quantities.items()
+        ]
+
+        await self._api.post(
+            "/api/devices/update-capacity",
+            body={"mode": "subtraction", "slots": slots},
+        )
+
+        del quantities
 
     async def _send_notify(
         self,

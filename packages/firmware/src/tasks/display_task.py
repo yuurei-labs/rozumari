@@ -40,11 +40,13 @@ class DisplayTask(Singleton):
         self._is_dialog: bool = False
         self._dialog_task: asyncio.Task | None = None
 
+        self._current: tuple[int, ...] | None = None
+
     def layout(self) -> None:
         self._lcd.fill(ST7735.BLACK)
 
         device = Config().device
-        name = device.get("name", device.get("model"))
+        name = str(device.get("name") or device.get("model") or "Rozumari")
         position = device.get("position")
 
         self._lcd.text(
@@ -148,9 +150,9 @@ class DisplayTask(Singleton):
         self.layout()
 
     def _render_time(self, force: bool = False) -> None:
-        current = self._utils.get_current_time()
-        date_hm = f"{current[2]:02d}-{current[1]:02d}-{current[0]:04d} {current[3]:02d}:{current[4]:02d}"
-        date_ss = f"{current[5]:02d}"
+        self._current = self._utils.get_current_time()
+        date_hm = f"{self._current[2]:02d}-{self._current[1]:02d}-{self._current[0]:04d} {self._current[3]:02d}:{self._current[4]:02d}"
+        date_ss = f"{self._current[5]:02d}"
 
         x_static, x_seconds = 4, 106
 
@@ -168,15 +170,66 @@ class DisplayTask(Singleton):
 
     def _render_schedule(self, force: bool = False) -> None:
         schedules = self._schedule.pending_schedules
+
+        now = self._current
+        if now is None:
+            return
+
+        now_minutes = now[3] * 60 + now[4]
+        now_seconds = now[5]
+
+        def schedule_minutes(schedule):
+            raw_time = str(schedule.get("time", "00:00:00"))
+            parts = raw_time.split(":")
+
+            hour = int(parts[0])
+            minute = int(parts[1])
+            second = int(parts[2]) if len(parts) > 2 else 0
+
+            target = hour * 60 + minute
+            diff = target - now_minutes
+
+            if diff < -720:
+                diff += 1440
+            elif diff > 720:
+                diff -= 1440
+
+            return diff * 60 + second - now_seconds
+
+        schedules = sorted(
+            schedules,
+            key=lambda s: (
+                0 if 0 <= schedule_minutes(s) <= 900 else 1,
+                schedule_minutes(s),
+            ),
+        )
+
         current_snapshot = [
-            (s.get("time"), len(s.get("items", [])), s.get("status")) for s in schedules
+            (
+                s.get("time"),
+                tuple(
+                    (
+                        item.get("medicine"),
+                        item.get("quantity"),
+                        item.get("isRequired"),
+                    )
+                    for item in s.get("items", [])
+                ),
+            )
+            for s in schedules
         ]
 
         if not force and current_snapshot == self._last_schedule_snapshot:
             return
 
         self._last_schedule_snapshot = current_snapshot
-        self._lcd.fill_rect(pos=(0, 48), size=(160, 80), color=ST7735.BLACK)
+
+        self._lcd.fill_rect(
+            pos=(0, 48),
+            size=(160, 80),
+            color=ST7735.BLACK,
+        )
+
         if not schedules:
             self._lcd.text(
                 pos=(0, 76),
@@ -186,30 +239,30 @@ class DisplayTask(Singleton):
             )
             return
 
-        y = 48
-        max_rows = 6
+        y = 52
+        row_height = 12
 
-        for s in schedules[:max_rows]:
-            raw_time = str(s.get("time", "00:00:00"))
-            hh_mm = raw_time[:5]
+        for schedule in schedules:
+            items = schedule.get("items", [])
 
-            items_count = len(s.get("items", []))
-            items_str = f"  {items_count}  "
+            for index, item in enumerate(items):
+                if y + row_height > 128:
+                    return
 
-            status = str(s.get("status", "pending")).lower()
-            if status == "pending":
-                color = ST7735.YELLOW
-            elif status == "completed":
-                color = ST7735.GREEN
-            elif status == "failed":
-                color = ST7735.RED
-            else:
-                color = ST7735.WHITE
+                time_text = ""
+                if index == 0:
+                    raw_time = str(schedule.get("time", "00:00:00"))
+                    time_text = raw_time[:5]
 
-            info_str = f"{hh_mm:<5} | {items_str:<5} | "
-            self._lcd.text(pos=(4, y), text=info_str, color=ST7735.WHITE)
-            self._lcd.text(pos=(100, y), text=_t(f"status_{status}"), color=color)
-            y += 12
+                medicine = str(item.get("medicine") or "Unknown")
+                quantity = item.get("quantity", 0)
+                quantity = ("0" if quantity < 9 else "") + str(quantity)
+
+                self._lcd.text(pos=(4, y), text=f"{time_text:<5} |", color=ST7735.WHITE)
+                self._lcd.text(pos=(52, y), text=medicine[:11], color=ST7735.WHITE)
+                self._lcd.text(pos=(124, y), text=f"| {quantity}", color=ST7735.WHITE)
+
+                y += row_height
 
     def render_items(self, items: list[dict], start_y: int = 30, max_items: int = 5):
         horizontal_padding = 12

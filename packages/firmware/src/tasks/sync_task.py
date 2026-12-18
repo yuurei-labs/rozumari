@@ -5,6 +5,7 @@ from lib.logger import Logger
 from lib.singleton import Singleton
 from lib.utils import Utils
 from services.sync_schedule import SyncSchedule
+from tasks.subcribe_task import SubcribeTask
 
 
 class SyncTask(Singleton):
@@ -16,6 +17,7 @@ class SyncTask(Singleton):
         self._sync_schedule = SyncSchedule()
 
         self._last_sync_date: str = ""
+        self._subscribe = SubcribeTask()
 
     async def execute(self) -> None:
         self._logger.info("Daily sync task started.")
@@ -37,7 +39,7 @@ class SyncTask(Singleton):
                     self._last_sync_date != today_str
                     and current_minutes >= target_minutes
                 ):
-                    if await self._sync_schedule.execute():
+                    if await self._subscribe.run_http(self._sync_schedule):
                         self._last_sync_date = today_str
                         self._logger.info("Daily sync completed successfully.")
                     else:

@@ -36,10 +36,7 @@ class Button(Singleton):
         self._pressed_flag = False
 
     def consume_pressed(self) -> bool:
-        if self._pressed_flag or self._btn.is_active:
-            self._pressed_flag = False
-            return True
-        return False
+        return bool(self._pressed_flag or self._btn.is_active)
 
     def check_long_press(self, duration_ms: int = 5000) -> bool:
         if self._btn.is_active:
