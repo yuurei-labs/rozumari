@@ -1,3 +1,10 @@
+## @rozumari/web@0.2.19
+
+### Bug Fixes
+
+- UI error
+- Missing check pong received
+
 ## @rozumari/web@0.2.18
 
 ### Bug Fixes & Improvements

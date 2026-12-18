@@ -35,7 +35,7 @@
     },
     "apps/mobile": {
       "name": "@rozumari/mobile",
-      "version": "0.2.25",
+      "version": "0.2.26",
       "dependencies": {
         "@effect/atom-react": "catalog:effect",
         "@expo-google-fonts/geist": "~0.4.2",
@@ -79,7 +79,7 @@
     },
     "apps/web": {
       "name": "@rozumari/web",
-      "version": "0.2.18",
+      "version": "0.2.19",
       "dependencies": {
         "@effect/atom-react": "catalog:effect",
         "@react-router/dev": "^8.5.5",
@@ -128,7 +128,7 @@
     },
     "packages/firmware": {
       "name": "@rozumari/firmware",
-      "version": "0.2.24",
+      "version": "0.2.25",
     },
     "packages/lib": {
       "name": "@rozumari/lib",

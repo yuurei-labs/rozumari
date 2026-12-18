@@ -1,3 +1,10 @@
+## @rozumari/mobile@0.2.26
+
+### Bug Fixes
+
+- UI error
+- Missing check pong received
+
 ## @rozumari/mobile@0.2.25
 
 ### Bug Fixes & Improvements

@@ -1,6 +1,6 @@
 core:changelogs:
-  - content: "---\npackages:\n  npm:@rozumari/firmware:\n    type: patch\n---\n\n## Bug Fixes\n\n- added ping websocket each 30s for check connection\n- added update capacity after run drop\n- update lcd layout\n"
-    filename: 2026-12-18-mxsvz5pz.md
+  - content: "---\npackages:\n  npm:@rozumari/mobile:\n    type: patch\n  npm:@rozumari/web:\n    type: patch\n  npm:@rozumari/firmware:\n    type: patch\n---\n\n## Bug Fixes\n\n- UI error\n- Missing check pong received\n"
+    filename: 2026-12-18-mxsy23hi.md
     v: 0.0.0
 core:packages:
   - id: npm:rozumari
@@ -9,36 +9,40 @@ core:packages:
     updated: false
   - id: npm:@rozumari/github
     updated: false
-  - id: npm:@rozumari/contract
-    updated: false
   - id: npm:@rozumari/tsconfig
-    updated: false
-  - id: npm:@rozumari/mobile
     updated: false
   - id: npm:@rozumari/eda
     updated: false
-  - id: npm:@rozumari/api
-    updated: false
-  - changelogIds:
-      - 2026-12-18-mxsvz5pz.md
-    id: npm:@rozumari/firmware
-    updated: true
-  - id: npm:@rozumari/lib
+  - id: npm:@rozumari/contract
     updated: false
   - id: npm:@rozumari/ui
     updated: false
-  - id: npm:@rozumari/web
+  - changelogIds:
+      - 2026-12-18-mxsy23hi.md
+    id: npm:@rozumari/firmware
+    updated: true
+  - changelogIds:
+      - 2026-12-18-mxsy23hi.md
+    id: npm:@rozumari/mobile
+    updated: true
+  - changelogIds:
+      - 2026-12-18-mxsy23hi.md
+    id: npm:@rozumari/web
+    updated: true
+  - id: npm:@rozumari/api
+    updated: false
+  - id: npm:@rozumari/lib
     updated: false
 npm:packages:
   - id: npm:rozumari
   - id: npm:@rozumari/oxlint
   - id: npm:@rozumari/github
-  - id: npm:@rozumari/contract
   - id: npm:@rozumari/tsconfig
-  - id: npm:@rozumari/mobile
   - id: npm:@rozumari/eda
-  - id: npm:@rozumari/api
-  - id: npm:@rozumari/firmware
-  - id: npm:@rozumari/lib
+  - id: npm:@rozumari/contract
   - id: npm:@rozumari/ui
+  - id: npm:@rozumari/firmware
+  - id: npm:@rozumari/mobile
   - id: npm:@rozumari/web
+  - id: npm:@rozumari/api
+  - id: npm:@rozumari/lib
