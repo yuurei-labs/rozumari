@@ -1,3 +1,11 @@
+## @rozumari/firmware@0.2.24
+
+### Bug Fixes
+
+- added ping websocket each 30s for check connection
+- added update capacity after run drop
+- update lcd layout
+
 ## @rozumari/firmware@0.2.23
 
 ### Bug Fixes & Improvements

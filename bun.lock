@@ -128,7 +128,7 @@
     },
     "packages/firmware": {
       "name": "@rozumari/firmware",
-      "version": "0.2.23",
+      "version": "0.2.24",
     },
     "packages/lib": {
       "name": "@rozumari/lib",
