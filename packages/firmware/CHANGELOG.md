@@ -1,3 +1,29 @@
+## @rozumari/firmware@0.2.23
+
+### Bug Fixes & Improvements
+
+- Update project dependencies.
+
+### Firmware
+
+- Prevent schedule status from being updated after execution.
+- Add periodic WebSocket pings to detect connection loss.
+- Fix parsing of chunked HTTP responses.
+- Correct stepper motor rotation angle.
+
+### API
+
+- Add a missing unique index to the schedules table.
+
+### Web
+
+- Fix notification layout issues.
+- Improve schedule time selection precision by reducing the time picker interval from 5 minutes to 1 minute.
+
+### Mobile
+
+- Improve schedule time selection precision by reducing the time picker interval from 5 minutes to 1 minute.
+
 ## @rozumari/firmware@0.2.22
 
 ### Patch Changes
