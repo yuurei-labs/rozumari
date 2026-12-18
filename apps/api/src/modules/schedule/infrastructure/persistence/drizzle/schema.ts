@@ -6,7 +6,13 @@ import type {
 import type { UserId } from '@rozumari/contract/user/schemas/user.schema'
 
 import { scheduleStatuses } from '@rozumari/contract/schedule/schemas/schedule.schema'
-import { index, pgEnum, primaryKey, snakeCase } from 'drizzle-orm/pg-core'
+import {
+  index,
+  pgEnum,
+  primaryKey,
+  snakeCase,
+  uniqueIndex,
+} from 'drizzle-orm/pg-core'
 
 import { devices } from '@/modules/device/infrastructure/persistence/drizzle/schema'
 import { users } from '@/modules/user/infrastructure/persistence/drizzle/schema'
@@ -37,6 +43,11 @@ export const schedules = snakeCase.table(
     index('schedules_device_id_index').on(t.deviceId),
     index('schedules_user_id_date_index').on(t.userId, t.date),
     index('schedules_device_id_date_index').on(t.deviceId, t.date),
+    uniqueIndex('schedules_device_id_date_time_uq_idx').on(
+      t.deviceId,
+      t.date,
+      t.time
+    ),
   ]
 )
 

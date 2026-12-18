@@ -143,7 +143,7 @@ export default function ScheduleEditPage({ params }: Route.ComponentProps) {
                 <Input
                   {...field}
                   type='time'
-                  step={300}
+                  step={60}
                   onChange={(e) => handleChange(e.target.value)}
                 />
                 <FieldError id={meta.errorId} errors={meta.errors} />

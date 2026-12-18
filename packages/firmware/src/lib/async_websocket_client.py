@@ -95,6 +95,8 @@ class AsyncWebsocketClient:
         self._ext = bytearray(8)
         self._mask_key = bytearray(4)
 
+        self._pong_received = False
+
     async def _acquire_write(self):
         if self._write_lock is None:
             self._write_lock = a.Lock()
@@ -139,19 +141,11 @@ class AsyncWebsocketClient:
 
         return False
 
-    # async def open(self, new_val=None):
-    #     if new_val is None:
-    #         return self._open
-    #     if new_val:
-    #         self._open = True
-    #         return True
-    #     self._open = False
-    #     stream = self._stream
-    #     self._stream = None
-    #     self.sock = None
-    #     if stream is not None:
-    #         await stream.wait_closed()
-    #     return False
+    async def ping(self, payload=b""):
+        if not self._open:
+            raise OSError("WebSocket is closed")
+
+        await self.write_frame(OP_PING, payload)
 
     async def close(self, code=None):
         if code is not None and self._open and self._stream is not None:
@@ -375,6 +369,7 @@ class AsyncWebsocketClient:
                 await self.open(False)
                 return None
             if opcode == OP_PONG:
+                self._pong_received = True
                 continue
             if opcode == OP_PING:
                 try:
