@@ -32,6 +32,7 @@ class SubcribeTask(Singleton):
         self._ws: AsyncWebsocketClient | None = None
         self._connected_once = False
         self._http_in_progress = False
+        self._heartbeat_task = None
 
         self._url = (
             self._config.api.get("url", "").replace("https", "wss")

@@ -95,6 +95,8 @@ class AsyncWebsocketClient:
         self._ext = bytearray(8)
         self._mask_key = bytearray(4)
 
+        self._pong_received = False
+
     async def _acquire_write(self):
         if self._write_lock is None:
             self._write_lock = a.Lock()
@@ -361,6 +363,7 @@ class AsyncWebsocketClient:
                 await self.open(False)
                 return None
             if opcode == OP_PONG:
+                self._pong_received = True
                 continue
             if opcode == OP_PING:
                 try:
