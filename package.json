@@ -22,8 +22,8 @@
     "oxfmt": "^0.83.0",
     "oxlint": "^1.98.0",
     "tegami": "^1.5.0",
-    "tsrs": "^7.1.0-rc.4",
-    "turbo": "^2.11.14"
+    "tsrs": "^7.1.0-rc.5",
+    "turbo": "^2.11.17"
   },
   "devEngines": {
     "packageManager": {
@@ -40,16 +40,16 @@
     "dev": {
       "@types/bun": "^1.4.5",
       "tsdown": "^0.23.10",
-      "typescript": "^7.0.2"
+      "typescript": "^7.1.2"
     },
     "prod": {
-      "@tanstack/react-query": "^5.108.7",
+      "@tanstack/react-query": "^5.108.8",
       "@tiesen/effect-tanstack-query": "^0.0.29",
       "react-native-safe-area-context": "~5.11.1",
       "react-native-svg": "~15.16.0"
     },
     "i18n": {
-      "i18next": "^27.2.12",
+      "i18next": "^27.2.13",
       "react-i18next": "^18.0.3"
     },
     "effect": {

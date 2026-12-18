@@ -1,7 +1,7 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "a8d35427-496e-466c-9352-2ee113f2eff0",
+  "id": "e76cbd04-dc1b-43e2-b52a-7eedba800903",
   "prevIds": ["00000000-0000-0000-0000-000000000000"],
   "ddl": [
     {
@@ -1475,6 +1475,41 @@
       "method": "btree",
       "concurrently": false,
       "name": "schedules_device_id_date_index",
+      "entityType": "indexes",
+      "schema": "public",
+      "table": "schedules"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "device_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "date",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "time",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "name": "schedules_device_id_date_time_uq_idx",
       "entityType": "indexes",
       "schema": "public",
       "table": "schedules"

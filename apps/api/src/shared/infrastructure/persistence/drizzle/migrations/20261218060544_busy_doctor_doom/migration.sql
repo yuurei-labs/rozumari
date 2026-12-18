@@ -138,6 +138,7 @@ CREATE INDEX "schedules_user_id_index" ON "schedules" ("user_id");--> statement-
 CREATE INDEX "schedules_device_id_index" ON "schedules" ("device_id");--> statement-breakpoint
 CREATE INDEX "schedules_user_id_date_index" ON "schedules" ("user_id","date");--> statement-breakpoint
 CREATE INDEX "schedules_device_id_date_index" ON "schedules" ("device_id","date");--> statement-breakpoint
+CREATE UNIQUE INDEX "schedules_device_id_date_time_uq_idx" ON "schedules" ("device_id","date","time");--> statement-breakpoint
 CREATE INDEX "plans_name_idx" ON "plans" ("name");--> statement-breakpoint
 CREATE UNIQUE INDEX "subscriptions_user_id_device_id_uq_idx" ON "subscriptions" ("user_id","device_id");--> statement-breakpoint
 CREATE INDEX "subscriptions_user_id_idx" ON "subscriptions" ("user_id");--> statement-breakpoint
