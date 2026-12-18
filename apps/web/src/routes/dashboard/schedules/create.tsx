@@ -153,7 +153,7 @@ export default function SchedulesCreatePage() {
                 <Input
                   {...field}
                   type='time'
-                  step={300}
+                  step={60}
                   onChange={(e) => handleChange(e.target.value)}
                 />
 

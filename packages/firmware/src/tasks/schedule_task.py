@@ -52,7 +52,7 @@ class ScheduleTask(Singleton):
                         items = s.get("items", [])
                         self._show_schedule_dialog("info", items)
 
-                        if await self._subscribe.run_http(self._drop, items):
+                        if await self._subscribe.run_http(self._drop, items, s_id):
                             self._schedule.update_status(s_id, "completed")
                             if self._drop.optional_failures:
                                 self._logger.warning(

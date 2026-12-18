@@ -32,6 +32,7 @@ class SubcribeTask(Singleton):
         self._ws: AsyncWebsocketClient | None = None
         self._connected_once = False
         self._http_in_progress = False
+        self._heartbeat_task = None
 
         self._url = (
             self._config.api.get("url", "").replace("https", "wss")
@@ -74,6 +75,7 @@ class SubcribeTask(Singleton):
                     self._set_status(_t("lcd_connected_ws"))
 
                 self._connected_once = True
+                self._heartbeat_task = asyncio.create_task(self._heartbeat(client))
 
                 while await client.open():
                     if self._http_in_progress:
@@ -107,11 +109,17 @@ class SubcribeTask(Singleton):
                     if client is not None:
                         try:
                             await client.close()
-                        except Exception:
+                        except:
                             pass
 
                 del client
                 gc.collect()
+
+            if self._heartbeat_task is not None:
+                try:
+                    self._heartbeat_task.cancel()
+                except:
+                    pass
 
             while self._http_in_progress:
                 await asyncio.sleep_ms(100)
@@ -342,3 +350,30 @@ class SubcribeTask(Singleton):
         )
 
         self._display.render_items(items, start_y=45, max_items=6)
+
+    async def _heartbeat(self, client: AsyncWebsocketClient):
+        while await client.open():
+            for _ in range(30):
+                await asyncio.sleep(1)
+
+                if not await client.open() or self._http_in_progress:
+                    return
+
+            try:
+                client._pong_received = False
+                await client.ping(b"ping")
+                for _ in range(10):
+                    await asyncio.sleep(1)
+                    if client._pong_received:
+                        self._logger.debug("Heartbeat: pong received")
+                        break
+
+                    if not await client.open():
+                        return
+                else:
+                    self._logger.warning("Heartbeat timeout, reconnecting")
+                    return await client.close()
+
+            except Exception as e:
+                self._logger.error(f"Heartbeat failed: {e}")
+                return await client.close()

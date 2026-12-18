@@ -4,6 +4,7 @@ class Logger:
     COLOR_INFO = "\033[97m"
     COLOR_WARN = "\33[93m"
     COLOR_ERROR = "\033[91m"
+    COLOR_DEBUG = "\033[90m"
 
     def __init__(self, span: str = "Prog") -> None:
         super().__init__()
@@ -22,4 +23,9 @@ class Logger:
     def error(self, msg: str) -> None:
         span_part = f"{self.COLOR_SPAN}[{self.__span}]{self.COLOR_RESET}"
         msg_part = f"{self.COLOR_ERROR}{msg}{self.COLOR_RESET}"
+        print(f"{span_part} {msg_part}")
+
+    def debug(self, msg: str) -> None:
+        span_part = f"{self.COLOR_SPAN}[{self.__span}]{self.COLOR_RESET}"
+        msg_part = f"{self.COLOR_DEBUG}{msg}{self.COLOR_RESET}"
         print(f"{span_part} {msg_part}")

@@ -1,41 +1,67 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "a8d35427-496e-466c-9352-2ee113f2eff0",
-  "prevIds": ["00000000-0000-0000-0000-000000000000"],
+  "id": "e76cbd04-dc1b-43e2-b52a-7eedba800903",
+  "prevIds": [
+    "00000000-0000-0000-0000-000000000000"
+  ],
   "ddl": [
     {
-      "values": ["unlinked", "linked", "suspended"],
+      "values": [
+        "unlinked",
+        "linked",
+        "suspended"
+      ],
       "name": "device_status",
       "entityType": "enums",
       "schema": "public"
     },
     {
-      "values": ["info", "warning", "error"],
+      "values": [
+        "info",
+        "warning",
+        "error"
+      ],
       "name": "notification_level",
       "entityType": "enums",
       "schema": "public"
     },
     {
-      "values": ["pending", "completed", "failed"],
+      "values": [
+        "pending",
+        "completed",
+        "failed"
+      ],
       "name": "schedule_status",
       "entityType": "enums",
       "schema": "public"
     },
     {
-      "values": ["pending", "paid", "failed"],
+      "values": [
+        "pending",
+        "paid",
+        "failed"
+      ],
       "name": "payment_status",
       "entityType": "enums",
       "schema": "public"
     },
     {
-      "values": ["pending", "active", "expired", "canceled"],
+      "values": [
+        "pending",
+        "active",
+        "expired",
+        "canceled"
+      ],
       "name": "subscription_status",
       "entityType": "enums",
       "schema": "public"
     },
     {
-      "values": ["user", "admin"],
+      "values": [
+        "user",
+        "admin"
+      ],
       "name": "user_role",
       "entityType": "enums",
       "schema": "public"
@@ -1483,6 +1509,41 @@
       "nameExplicit": true,
       "columns": [
         {
+          "value": "device_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "date",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "time",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "name": "schedules_device_id_date_time_uq_idx",
+      "entityType": "indexes",
+      "schema": "public",
+      "table": "schedules"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        {
           "value": "name",
           "isExpression": false,
           "asc": true,
@@ -1705,10 +1766,14 @@
     },
     {
       "nameExplicit": false,
-      "columns": ["user_id"],
+      "columns": [
+        "user_id"
+      ],
       "schemaTo": "public",
       "tableTo": "users",
-      "columnsTo": ["id"],
+      "columnsTo": [
+        "id"
+      ],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "accounts_user_id_users_id_fkey",
@@ -1718,10 +1783,14 @@
     },
     {
       "nameExplicit": false,
-      "columns": ["user_id"],
+      "columns": [
+        "user_id"
+      ],
       "schemaTo": "public",
       "tableTo": "users",
-      "columnsTo": ["id"],
+      "columnsTo": [
+        "id"
+      ],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "sessions_user_id_users_id_fkey",
@@ -1731,10 +1800,14 @@
     },
     {
       "nameExplicit": false,
-      "columns": ["device_id"],
+      "columns": [
+        "device_id"
+      ],
       "schemaTo": "public",
       "tableTo": "devices",
-      "columnsTo": ["id"],
+      "columnsTo": [
+        "id"
+      ],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "compartments_device_id_devices_id_fkey",
@@ -1744,10 +1817,14 @@
     },
     {
       "nameExplicit": false,
-      "columns": ["user_id"],
+      "columns": [
+        "user_id"
+      ],
       "schemaTo": "public",
       "tableTo": "users",
-      "columnsTo": ["id"],
+      "columnsTo": [
+        "id"
+      ],
       "onUpdate": "NO ACTION",
       "onDelete": "SET NULL",
       "name": "devices_user_id_users_id_fkey",
@@ -1757,10 +1834,14 @@
     },
     {
       "nameExplicit": false,
-      "columns": ["user_id"],
+      "columns": [
+        "user_id"
+      ],
       "schemaTo": "public",
       "tableTo": "users",
-      "columnsTo": ["id"],
+      "columnsTo": [
+        "id"
+      ],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "notifications_user_id_users_id_fkey",
@@ -1770,10 +1851,14 @@
     },
     {
       "nameExplicit": false,
-      "columns": ["device_id"],
+      "columns": [
+        "device_id"
+      ],
       "schemaTo": "public",
       "tableTo": "devices",
-      "columnsTo": ["id"],
+      "columnsTo": [
+        "id"
+      ],
       "onUpdate": "NO ACTION",
       "onDelete": "SET NULL",
       "name": "notifications_device_id_devices_id_fkey",
@@ -1783,10 +1868,14 @@
     },
     {
       "nameExplicit": false,
-      "columns": ["schedule_id"],
+      "columns": [
+        "schedule_id"
+      ],
       "schemaTo": "public",
       "tableTo": "schedules",
-      "columnsTo": ["id"],
+      "columnsTo": [
+        "id"
+      ],
       "onUpdate": "NO ACTION",
       "onDelete": "SET NULL",
       "name": "notifications_schedule_id_schedules_id_fkey",
@@ -1796,10 +1885,14 @@
     },
     {
       "nameExplicit": false,
-      "columns": ["schedule_id"],
+      "columns": [
+        "schedule_id"
+      ],
       "schemaTo": "public",
       "tableTo": "schedules",
-      "columnsTo": ["id"],
+      "columnsTo": [
+        "id"
+      ],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "schedule_items_schedule_id_schedules_id_fkey",
@@ -1809,10 +1902,14 @@
     },
     {
       "nameExplicit": false,
-      "columns": ["user_id"],
+      "columns": [
+        "user_id"
+      ],
       "schemaTo": "public",
       "tableTo": "users",
-      "columnsTo": ["id"],
+      "columnsTo": [
+        "id"
+      ],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "schedules_user_id_users_id_fkey",
@@ -1822,10 +1919,14 @@
     },
     {
       "nameExplicit": false,
-      "columns": ["device_id"],
+      "columns": [
+        "device_id"
+      ],
       "schemaTo": "public",
       "tableTo": "devices",
-      "columnsTo": ["id"],
+      "columnsTo": [
+        "id"
+      ],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "schedules_device_id_devices_id_fkey",
@@ -1835,10 +1936,14 @@
     },
     {
       "nameExplicit": false,
-      "columns": ["subscription_id"],
+      "columns": [
+        "subscription_id"
+      ],
       "schemaTo": "public",
       "tableTo": "subscriptions",
-      "columnsTo": ["id"],
+      "columnsTo": [
+        "id"
+      ],
       "onUpdate": "NO ACTION",
       "onDelete": "SET NULL",
       "name": "payments_subscription_id_subscriptions_id_fkey",
@@ -1848,10 +1953,14 @@
     },
     {
       "nameExplicit": false,
-      "columns": ["user_id"],
+      "columns": [
+        "user_id"
+      ],
       "schemaTo": "public",
       "tableTo": "users",
-      "columnsTo": ["id"],
+      "columnsTo": [
+        "id"
+      ],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "subscriptions_user_id_users_id_fkey",
@@ -1861,10 +1970,14 @@
     },
     {
       "nameExplicit": false,
-      "columns": ["device_id"],
+      "columns": [
+        "device_id"
+      ],
       "schemaTo": "public",
       "tableTo": "devices",
-      "columnsTo": ["id"],
+      "columnsTo": [
+        "id"
+      ],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "subscriptions_device_id_devices_id_fkey",
@@ -1874,10 +1987,14 @@
     },
     {
       "nameExplicit": false,
-      "columns": ["plan_id"],
+      "columns": [
+        "plan_id"
+      ],
       "schemaTo": "public",
       "tableTo": "plans",
-      "columnsTo": ["id"],
+      "columnsTo": [
+        "id"
+      ],
       "onUpdate": "NO ACTION",
       "onDelete": "RESTRICT",
       "name": "subscriptions_plan_id_plans_id_fkey",
@@ -1887,10 +2004,14 @@
     },
     {
       "nameExplicit": false,
-      "columns": ["payment_id"],
+      "columns": [
+        "payment_id"
+      ],
       "schemaTo": "public",
       "tableTo": "payments",
-      "columnsTo": ["id"],
+      "columnsTo": [
+        "id"
+      ],
       "onUpdate": "NO ACTION",
       "onDelete": "SET NULL",
       "name": "transactions_payment_id_payments_id_fkey",
@@ -1899,7 +2020,10 @@
       "table": "transactions"
     },
     {
-      "columns": ["provider", "provider_id"],
+      "columns": [
+        "provider",
+        "provider_id"
+      ],
       "nameExplicit": false,
       "name": "accounts_pkey",
       "entityType": "pks",
@@ -1907,7 +2031,10 @@
       "table": "accounts"
     },
     {
-      "columns": ["device_id", "position"],
+      "columns": [
+        "device_id",
+        "position"
+      ],
       "nameExplicit": false,
       "name": "compartments_pkey",
       "entityType": "pks",
@@ -1915,7 +2042,10 @@
       "table": "compartments"
     },
     {
-      "columns": ["schedule_id", "slot"],
+      "columns": [
+        "schedule_id",
+        "slot"
+      ],
       "nameExplicit": false,
       "name": "schedule_items_pkey",
       "entityType": "pks",
@@ -1923,7 +2053,9 @@
       "table": "schedule_items"
     },
     {
-      "columns": ["id"],
+      "columns": [
+        "id"
+      ],
       "nameExplicit": false,
       "name": "sessions_pkey",
       "schema": "public",
@@ -1931,7 +2063,9 @@
       "entityType": "pks"
     },
     {
-      "columns": ["id"],
+      "columns": [
+        "id"
+      ],
       "nameExplicit": false,
       "name": "devices_pkey",
       "schema": "public",
@@ -1939,7 +2073,9 @@
       "entityType": "pks"
     },
     {
-      "columns": ["id"],
+      "columns": [
+        "id"
+      ],
       "nameExplicit": false,
       "name": "notifications_pkey",
       "schema": "public",
@@ -1947,7 +2083,9 @@
       "entityType": "pks"
     },
     {
-      "columns": ["id"],
+      "columns": [
+        "id"
+      ],
       "nameExplicit": false,
       "name": "schedules_pkey",
       "schema": "public",
@@ -1955,7 +2093,9 @@
       "entityType": "pks"
     },
     {
-      "columns": ["id"],
+      "columns": [
+        "id"
+      ],
       "nameExplicit": false,
       "name": "payments_pkey",
       "schema": "public",
@@ -1963,7 +2103,9 @@
       "entityType": "pks"
     },
     {
-      "columns": ["id"],
+      "columns": [
+        "id"
+      ],
       "nameExplicit": false,
       "name": "plans_pkey",
       "schema": "public",
@@ -1971,7 +2113,9 @@
       "entityType": "pks"
     },
     {
-      "columns": ["id"],
+      "columns": [
+        "id"
+      ],
       "nameExplicit": false,
       "name": "subscriptions_pkey",
       "schema": "public",
@@ -1979,7 +2123,9 @@
       "entityType": "pks"
     },
     {
-      "columns": ["id"],
+      "columns": [
+        "id"
+      ],
       "nameExplicit": false,
       "name": "transactions_pkey",
       "schema": "public",
@@ -1987,7 +2133,9 @@
       "entityType": "pks"
     },
     {
-      "columns": ["id"],
+      "columns": [
+        "id"
+      ],
       "nameExplicit": false,
       "name": "users_pkey",
       "schema": "public",

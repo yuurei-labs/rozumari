@@ -167,7 +167,7 @@ class DisplayTask(Singleton):
             self._lcd.text(pos=(x_seconds, 16), text=date_ss, color=ST7735.CYAN)
 
     def _render_schedule(self, force: bool = False) -> None:
-        schedules = self._schedule.schedules
+        schedules = self._schedule.pending_schedules
         current_snapshot = [
             (s.get("time"), len(s.get("items", [])), s.get("status")) for s in schedules
         ]

@@ -1,17 +1,27 @@
+import { Badge } from '@rozumari/ui/components/badge'
 import { buttonVariants } from '@rozumari/ui/components/button'
 import {
   Card,
-  CardContent,
   CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
 } from '@rozumari/ui/components/card'
 import {
+  AlertCircleIcon,
+  AlertTriangleIcon,
   CalendarDaysIcon,
   CheckIcon,
   SmartphoneIcon,
 } from '@rozumari/ui/components/icons'
+import {
+  ItemGroup,
+  Item,
+  ItemTitle,
+  ItemDescription,
+  ItemContent,
+  ItemActions,
+} from '@rozumari/ui/components/item'
 import { Typography } from '@rozumari/ui/components/typography'
 import { formatDate } from '@rozumari/ui/lib/utils'
 import { useQuery } from '@tanstack/react-query'
@@ -32,6 +42,13 @@ export const meta: Route.MetaFunction = ({ params }) =>
     },
   })
 
+interface Failure {
+  slot: string
+  medicine: string
+  quantity: number
+  isRequired: boolean
+}
+
 export default function NotificationDetailsPage({
   params,
 }: Route.ComponentProps) {
@@ -43,6 +60,12 @@ export default function NotificationDetailsPage({
 
   const notification = data.data
   const levelMeta = LEVEL_METAS[notification.level]
+
+  const payload = notification.payload as {
+    required_failures?: Failure[]
+    optional_failures?: Failure[]
+  }
+  const { optional_failures = [], required_failures = [] } = payload
 
   return (
     <>
@@ -63,20 +86,70 @@ export default function NotificationDetailsPage({
       </div>
 
       <Card className='mt-4'>
-        <CardContent className='flex flex-col gap-2'>
+        <CardHeader className='flex flex-col gap-2'>
           <Typography>{notification.body}</Typography>
+        </CardHeader>
 
-          <Typography variant='ul'>
-            {Object.entries(notification.payload ?? {}).map(([key, value]) => (
-              <li key={key}>
-                <strong className='capitalize'>{key}:</strong>{' '}
-                {typeof value === 'object'
-                  ? JSON.stringify(value)
-                  : String(value)}
-              </li>
-            ))}
-          </Typography>
-        </CardContent>
+        <ItemGroup className='px-4'>
+          {required_failures.length > 0 && (
+            <>
+              <div className='flex items-center justify-between gap-2'>
+                <AlertCircleIcon className='size-4 text-destructive' />
+                <Typography as='span' className='flex-1 text-sm font-medium'>
+                  Required failures
+                </Typography>
+                <Badge variant='destructive'>{required_failures.length}</Badge>
+              </div>
+
+              {required_failures.map((f, i) => (
+                <Item
+                  key={f.slot}
+                  variant='outline'
+                  size='sm'
+                  className={i === 0 ? '-mt-2' : ''}
+                >
+                  <ItemContent>
+                    <ItemTitle>{f.medicine}</ItemTitle>
+                    <ItemDescription>Slot {f.slot}</ItemDescription>
+                  </ItemContent>
+                  <ItemActions>
+                    <Badge variant='outline'>×{f.quantity}</Badge>
+                  </ItemActions>
+                </Item>
+              ))}
+            </>
+          )}
+
+          {optional_failures.length > 0 && (
+            <>
+              <div className='flex items-center justify-between gap-2'>
+                <AlertTriangleIcon className='size-4 text-warning' />
+                <Typography as='span' className='flex-1 text-sm font-medium'>
+                  Optional failures
+                </Typography>
+                <Badge variant='secondary'>{optional_failures.length}</Badge>
+              </div>
+
+              {optional_failures.map((f, i) => (
+                <Item
+                  key={f.slot}
+                  variant='outline'
+                  size='sm'
+                  className={i === 0 ? '-mt-2' : ''}
+                >
+                  <ItemContent>
+                    <ItemTitle>{f.medicine}</ItemTitle>
+                    <ItemDescription>Slot {f.slot}</ItemDescription>
+                  </ItemContent>
+                  <ItemActions>
+                    <Badge variant='outline'>×{f.quantity}</Badge>
+                  </ItemActions>
+                </Item>
+              ))}
+            </>
+          )}
+        </ItemGroup>
+
         <CardFooter>
           <CheckIcon className='mr-2 size-4 text-primary' /> Read{' '}
           {notification.readAt ? formatDate(notification.readAt) : 'Not yet'}
