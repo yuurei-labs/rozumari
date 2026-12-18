@@ -380,10 +380,14 @@ class SubcribeTask(Singleton):
                     break
 
                 try:
-                    await asyncio.wait_for(client.ping(), 5)
+                    await client.ping()
+                    if not await client.wait_pong(5):
+                        raise TimeoutError("WebSocket Pong timeout")
+
                 except Exception as e:
                     self._logger.error(f"WebSocket ping failed: {e}")
                     await client.close()
                     break
+
         except asyncio.CancelledError:
             pass

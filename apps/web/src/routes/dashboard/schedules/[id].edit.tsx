@@ -23,6 +23,7 @@ import { toast } from '@rozumari/ui/components/toast'
 import { FormBuilder } from '@rozumari/ui/lib/form-builder'
 import { formatDate } from '@rozumari/ui/lib/utils'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useNavigate } from 'react-router'
 
 import { api } from '@/lib/runtime'
 import { ItemField } from '@/routes/dashboard/schedules/_components/item-field'
@@ -47,6 +48,7 @@ function UpdateScheduleFormSubmit({
 }: Readonly<{ id: ScheduleId; children: React.ReactNode }>) {
   const formId = updateScheduleForm.useValue((s) => s.formId)
   const isPending = updateScheduleForm.useValue((s) => s.isPending)
+  const navigate = useNavigate()
 
   const queryClient = useQueryClient()
 
@@ -57,6 +59,7 @@ function UpdateScheduleFormSubmit({
         await queryClient.invalidateQueries({
           queryKey: api.schedule.show.getQueryKey({ params: { id } }),
         })
+        await navigate(`/dashboard/schedules/${id}`)
         toast.success('Schedule updated successfully')
       },
       onError: (error) => toast.error(error.message),

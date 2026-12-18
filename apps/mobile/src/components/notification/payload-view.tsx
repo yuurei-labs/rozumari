@@ -60,49 +60,28 @@ const FailureList: React.FC<{
 export function PayloadView(props: { payload: Record<string, unknown> }) {
   const { t } = useTranslation('notification')
 
-  const payload = props.payload as DropPayload
-  const hasRequiredFailures =
-    Array.isArray(payload.required_failures) &&
-    payload.required_failures.length > 0
-  const hasOptionalFailures =
-    Array.isArray(payload.optional_failures) &&
-    payload.optional_failures.length > 0
-
-  if (hasRequiredFailures || hasOptionalFailures)
-    return (
-      <View className='gap-4'>
-        {hasRequiredFailures && (
-          <FailureList
-            items={payload.required_failures ?? []}
-            title={t('required')}
-            variant='destructive'
-          />
-        )}
-        {hasOptionalFailures && (
-          <FailureList
-            items={payload.optional_failures ?? []}
-            title={t('optional')}
-            variant='warning'
-          />
-        )}
-      </View>
-    )
+  const { required_failures = [], optional_failures = [] } =
+    props.payload as DropPayload
+  if (required_failures.length === 0 && optional_failures.length === 0)
+    return null
 
   return (
-    <View className='gap-2 rounded-lg bg-muted/50 p-3'>
-      {Object.entries(payload).map(([key, value]) => (
-        <View key={key} className='flex-row justify-between gap-4'>
-          <Typography className='text-xs font-semibold text-muted-foreground capitalize'>
-            {key.split('_').join(' ')}:
-          </Typography>
-          <Typography
-            className='flex-1 text-right text-xs text-foreground'
-            selectable
-          >
-            {typeof value === 'object' ? JSON.stringify(value) : String(value)}
-          </Typography>
-        </View>
-      ))}
+    <View className='gap-4'>
+      {required_failures.length > 0 && (
+        <FailureList
+          items={required_failures}
+          title={t('required')}
+          variant='destructive'
+        />
+      )}
+
+      {optional_failures.length > 0 && (
+        <FailureList
+          items={optional_failures}
+          title={t('optional')}
+          variant='warning'
+        />
+      )}
     </View>
   )
 }

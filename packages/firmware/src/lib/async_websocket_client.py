@@ -1,6 +1,6 @@
 # type: ignore
 
-import asyncio as a
+import asyncio
 import binascii
 import random
 
@@ -99,7 +99,7 @@ class AsyncWebsocketClient:
 
     async def _acquire_write(self):
         if self._write_lock is None:
-            self._write_lock = a.Lock()
+            self._write_lock = asyncio.Lock()
         await self._write_lock.acquire()
 
     async def open(self, new_val=None):
@@ -181,8 +181,10 @@ class AsyncWebsocketClient:
 
     async def _connect(self, host, port, ssl_ctx):
         if ssl_ctx is None:
-            return await a.open_connection(host, port)
-        return await a.open_connection(host, port, ssl=ssl_ctx, server_hostname=host)
+            return await asyncio.open_connection(host, port)
+        return await asyncio.open_connection(
+            host, port, ssl=ssl_ctx, server_hostname=host
+        )
 
     def _make_ssl_context(self, keyfile, certfile, cafile, cert_reqs):
         import ssl
@@ -419,8 +421,18 @@ class AsyncWebsocketClient:
     async def ping(self, data=b""):
         if not self._open:
             raise OSError("WebSocket is closed")
-        if isinstance(data, str):
-            data = bytearray(data.encode("utf-8"))
-        elif not isinstance(data, bytearray):
-            data = bytearray(data)
+
+        self._pong_received = False
         await self.write_frame(OP_PING, data)
+
+    async def wait_pong(self, timeout=5):
+        elapsed = 0
+
+        while self._open and not self._pong_received:
+            if elapsed >= timeout:
+                return False
+
+            await asyncio.sleep_ms(100)
+            elapsed += 100
+
+        return self._pong_received
