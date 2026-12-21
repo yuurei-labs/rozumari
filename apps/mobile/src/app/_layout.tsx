@@ -4,7 +4,7 @@ import { createQueryClient } from '@rozumari/lib/create-query-client'
 import { ToasterProvider } from '@rozumari/ui/components/toast'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { Camera } from 'expo-camera'
-import * as Constants from 'expo-constants'
+import Constants, { ExecutionEnvironment } from 'expo-constants'
 import { DefaultTheme, Slot, ThemeProvider } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { useEffect, useState } from 'react'
@@ -34,10 +34,7 @@ function RootLayoutInner() {
       const theme = await getTheme()
       Uniwind.setTheme(theme)
 
-      if (
-        Constants.default.executionEnvironment !==
-        Constants.ExecutionEnvironment.Bare
-      ) {
+      if (Constants.executionEnvironment === ExecutionEnvironment.StoreClient) {
         // check permission...
         await requestBlePermissions()
         await Camera.requestCameraPermissionsAsync()
