@@ -1,64 +1,46 @@
 core:changelogs:
-  - content: "---\npackages:\n  npm:@rozumari/firmware:\n    type: minor\n  npm:@rozumari/ui:\n    type: minor\n  npm:@rozumari/web:\n    type: minor\n  npm:@rozumari/tsconfig:\n    type: minor\n  npm:@rozumari/api:\n    type: minor\n  npm:@rozumari/eda:\n    type: minor\n  npm:@rozumari/mobile:\n    type: minor\n  npm:@rozumari/contract:\n    type: minor\n  npm:@rozumari/lib:\n    type: minor\n  npm:@rozumari/oxlint:\n    type: minor\n  npm:@rozumari/github:\n    type: minor\n---\n\n# Rozumari 0.3.0\n\nThis release marks the stable 0.3.0 milestone for Rozumari, bringing updates across the project's packages, documentation, dependencies, and hardware design.\n\n## Changes\n\n- **Documentation:** Updated and improved project documentation.\n- **Dependencies:** Updated project dependencies across packages.\n- **Hardware:** Adjusted the discard motor angle to improve the mechanical configuration.\n- **Release:** Promoted the project to the stable 0.3.0 release.\n"
-    filename: 2026-12-21-mxwle1en.md
+  - content: "---\npackages:\n  npm:@rozumari/web:\n    type: patch\n  npm:@rozumari/ui:\n    type: patch\n---\n\n## Bug Fixes\n\n- Fix application crashes caused by incompatible Base UI platform detection.\n- Pin @base-ui/react to ~1.9.0 to resolve a toLowerCase runtime error introduced in 1.10.0.\n"
+    filename: 2026-12-21-mxxfpcfe.md
     v: 0.0.0
 core:packages:
   - id: npm:rozumari
     updated: false
+  - id: npm:@rozumari/oxlint
+    updated: false
+  - id: npm:@rozumari/lib
+    updated: false
+  - id: npm:@rozumari/github
+    updated: false
+  - id: npm:@rozumari/firmware
+    updated: false
+  - id: npm:@rozumari/eda
+    updated: false
   - changelogIds:
-      - 2026-12-21-mxwle1en.md
-    id: npm:@rozumari/oxlint
-    updated: true
-  - changelogIds:
-      - 2026-12-21-mxwle1en.md
-    id: npm:@rozumari/tsconfig
-    updated: true
-  - changelogIds:
-      - 2026-12-21-mxwle1en.md
-    id: npm:@rozumari/contract
-    updated: true
-  - changelogIds:
-      - 2026-12-21-mxwle1en.md
-    id: npm:@rozumari/github
-    updated: true
-  - changelogIds:
-      - 2026-12-21-mxwle1en.md
-    id: npm:@rozumari/web
-    updated: true
-  - changelogIds:
-      - 2026-12-21-mxwle1en.md
-    id: npm:@rozumari/firmware
-    updated: true
-  - changelogIds:
-      - 2026-12-21-mxwle1en.md
-    id: npm:@rozumari/api
-    updated: true
-  - changelogIds:
-      - 2026-12-21-mxwle1en.md
+      - 2026-12-21-mxxfpcfe.md
     id: npm:@rozumari/ui
     updated: true
-  - changelogIds:
-      - 2026-12-21-mxwle1en.md
-    id: npm:@rozumari/lib
+  - id: npm:@rozumari/contract
+    updated: false
+  - id: npm:@rozumari/tsconfig
+    updated: false
+  - id: npm:@rozumari/api
+    updated: false
+  - id: npm:@rozumari/mobile
     updated: true
   - changelogIds:
-      - 2026-12-21-mxwle1en.md
-    id: npm:@rozumari/mobile
-    updated: true
-  - changelogIds:
-      - 2026-12-21-mxwle1en.md
-    id: npm:@rozumari/eda
+      - 2026-12-21-mxxfpcfe.md
+    id: npm:@rozumari/web
     updated: true
 npm:packages:
   - id: npm:rozumari
   - id: npm:@rozumari/oxlint
-  - id: npm:@rozumari/tsconfig
-  - id: npm:@rozumari/contract
-  - id: npm:@rozumari/github
-  - id: npm:@rozumari/web
-  - id: npm:@rozumari/firmware
-  - id: npm:@rozumari/api
-  - id: npm:@rozumari/ui
   - id: npm:@rozumari/lib
-  - id: npm:@rozumari/mobile
+  - id: npm:@rozumari/github
+  - id: npm:@rozumari/firmware
   - id: npm:@rozumari/eda
+  - id: npm:@rozumari/ui
+  - id: npm:@rozumari/contract
+  - id: npm:@rozumari/tsconfig
+  - id: npm:@rozumari/api
+  - id: npm:@rozumari/mobile
+  - id: npm:@rozumari/web
