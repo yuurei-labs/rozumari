@@ -7,19 +7,21 @@ core:packages:
     updated: false
   - id: npm:@rozumari/oxlint
     updated: false
-  - id: npm:@rozumari/tsconfig
-    updated: false
   - id: npm:@rozumari/github
     updated: false
-  - id: npm:@rozumari/lib
+  - id: npm:@rozumari/tsconfig
     updated: false
   - id: npm:@rozumari/eda
+    updated: false
+  - id: npm:@rozumari/ui
+    updated: false
+  - id: npm:@rozumari/lib
     updated: false
   - id: npm:@rozumari/contract
     updated: false
   - id: npm:@rozumari/firmware
     updated: false
-  - id: npm:@rozumari/ui
+  - id: npm:@rozumari/web
     updated: false
   - id: npm:@rozumari/api
     updated: false
@@ -27,18 +29,16 @@ core:packages:
       - 2026-12-21-mxxikkv5.md
     id: npm:@rozumari/mobile
     updated: true
-  - id: npm:@rozumari/web
-    updated: false
 npm:packages:
   - id: npm:rozumari
   - id: npm:@rozumari/oxlint
-  - id: npm:@rozumari/tsconfig
   - id: npm:@rozumari/github
-  - id: npm:@rozumari/lib
+  - id: npm:@rozumari/tsconfig
   - id: npm:@rozumari/eda
+  - id: npm:@rozumari/ui
+  - id: npm:@rozumari/lib
   - id: npm:@rozumari/contract
   - id: npm:@rozumari/firmware
-  - id: npm:@rozumari/ui
+  - id: npm:@rozumari/web
   - id: npm:@rozumari/api
   - id: npm:@rozumari/mobile
-  - id: npm:@rozumari/web

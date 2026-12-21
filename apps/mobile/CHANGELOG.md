@@ -5,6 +5,13 @@
 - Request Bluetooth and camera permissions before accessing native features.
 - Remove unnecessary Expo Go environment checks.
 
+## @rozumari/mobile@0.3.2
+
+### Bug Fixes
+
+- Request Bluetooth and camera permissions before accessing native features.
+- Remove unnecessary Expo Go environment checks.
+
 ## @rozumari/mobile@0.3.0
 
 ### Rozumari 0.3.0
