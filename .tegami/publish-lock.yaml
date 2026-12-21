@@ -1,46 +1,44 @@
 core:changelogs:
-  - content: "---\npackages:\n  npm:@rozumari/web:\n    type: patch\n  npm:@rozumari/ui:\n    type: patch\n---\n\n## Bug Fixes\n\n- Fix application crashes caused by incompatible Base UI platform detection.\n- Pin @base-ui/react to ~1.9.0 to resolve a toLowerCase runtime error introduced in 1.10.0.\n"
-    filename: 2026-12-21-mxxfpcfe.md
+  - content: "---\npackages:\n  npm:@rozumari/mobile:\n    type: patch\n---\n\n## Bug Fixes\n\n- Request Bluetooth and camera permissions before accessing native features.\n- Remove unnecessary Expo Go environment checks.\n"
+    filename: 2026-12-21-mxxikkv5.md
     v: 0.0.0
 core:packages:
   - id: npm:rozumari
     updated: false
   - id: npm:@rozumari/oxlint
     updated: false
-  - id: npm:@rozumari/lib
+  - id: npm:@rozumari/tsconfig
     updated: false
   - id: npm:@rozumari/github
     updated: false
-  - id: npm:@rozumari/firmware
+  - id: npm:@rozumari/lib
     updated: false
   - id: npm:@rozumari/eda
     updated: false
-  - changelogIds:
-      - 2026-12-21-mxxfpcfe.md
-    id: npm:@rozumari/ui
-    updated: true
   - id: npm:@rozumari/contract
     updated: false
-  - id: npm:@rozumari/tsconfig
+  - id: npm:@rozumari/firmware
+    updated: false
+  - id: npm:@rozumari/ui
     updated: false
   - id: npm:@rozumari/api
     updated: false
-  - id: npm:@rozumari/mobile
-    updated: true
   - changelogIds:
-      - 2026-12-21-mxxfpcfe.md
-    id: npm:@rozumari/web
+      - 2026-12-21-mxxikkv5.md
+    id: npm:@rozumari/mobile
     updated: true
+  - id: npm:@rozumari/web
+    updated: false
 npm:packages:
   - id: npm:rozumari
   - id: npm:@rozumari/oxlint
-  - id: npm:@rozumari/lib
-  - id: npm:@rozumari/github
-  - id: npm:@rozumari/firmware
-  - id: npm:@rozumari/eda
-  - id: npm:@rozumari/ui
-  - id: npm:@rozumari/contract
   - id: npm:@rozumari/tsconfig
+  - id: npm:@rozumari/github
+  - id: npm:@rozumari/lib
+  - id: npm:@rozumari/eda
+  - id: npm:@rozumari/contract
+  - id: npm:@rozumari/firmware
+  - id: npm:@rozumari/ui
   - id: npm:@rozumari/api
   - id: npm:@rozumari/mobile
   - id: npm:@rozumari/web
