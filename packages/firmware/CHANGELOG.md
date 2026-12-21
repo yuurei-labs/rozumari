@@ -1,3 +1,31 @@
+## @rozumari/firmware@0.3.0
+
+### Rozumari 0.3.0
+
+This release marks the stable 0.3.0 milestone for Rozumari, bringing updates across the project's packages, documentation, dependencies, and hardware design.
+
+### Changes
+
+- **Documentation:** Updated and improved project documentation.
+- **Dependencies:** Updated project dependencies across packages.
+- **Hardware:** Adjusted the discard motor angle to improve the mechanical configuration.
+- **Release:** Promoted the project to the stable 0.3.0 release.
+
+## @rozumari/firmware@0.2.25
+
+### Bug Fixes
+
+- UI error
+- Missing check pong received
+
+## @rozumari/firmware@0.2.24
+
+### Bug Fixes
+
+- added ping websocket each 30s for check connection
+- added update capacity after run drop
+- update lcd layout
+
 ## @rozumari/firmware@0.2.23
 
 ### Bug Fixes & Improvements
