@@ -1,3 +1,16 @@
+## @rozumari/api@0.3.0
+
+### Rozumari 0.3.0
+
+This release marks the stable 0.3.0 milestone for Rozumari, bringing updates across the project's packages, documentation, dependencies, and hardware design.
+
+### Changes
+
+- **Documentation:** Updated and improved project documentation.
+- **Dependencies:** Updated project dependencies across packages.
+- **Hardware:** Adjusted the discard motor angle to improve the mechanical configuration.
+- **Release:** Promoted the project to the stable 0.3.0 release.
+
 ## @rozumari/api@0.2.13
 
 ### Bug Fixes & Improvements
