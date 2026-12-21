@@ -172,7 +172,7 @@ class Drop(Singleton):
         self._sensor_check.irq(trigger=DROP_IRQ_TRIGGER, handler=self._on_pill_check)
 
         try:
-            self._stepper_discard.rotate(1 / 12, direction="cw")
+            self._stepper_discard.rotate(1 / 8, direction="cw")
 
             start_check_ms = time.ticks_ms()
             close_timeout_ms = close_timeout * 1000
@@ -181,7 +181,7 @@ class Drop(Singleton):
                 if self._check_detected or self._sensor_check.value() == 0:
                     msg = _t("notify_untaken")
                     self._logger.error(msg)
-                    self._stepper_discard.rotate(1 / 12, direction="ccw")
+                    self._stepper_discard.rotate(1 / 8, direction="ccw")
 
                     if schedule_id:
                         await self._update_schedule_status(schedule_id, "failed")
@@ -205,7 +205,7 @@ class Drop(Singleton):
         self._logger.info(
             "No left-over pills detected. Closing discard gate (1/16, ccw)..."
         )
-        self._stepper_discard.rotate(1 / 16, direction="ccw")
+        self._stepper_discard.rotate(1 / 8, direction="ccw")
 
         if self.optional_failures:
             msg = _t("notify_optional_failures", count=len(self.optional_failures))

@@ -1,91 +1,155 @@
-[English](./README.en.md) | [Tiếng Việt](./README.vi.md)
+[English](../README.md) | [Tiếng Việt](./README.vi.md)
 
-# Rozumari (ローズマリー): Thiết kế hộp thuốc thông minh hỗ trợ người già và trẻ nhỏ
+# Rozumari (ローズマリー) — Hộp thuốc hổ trợ người già và bệnh nhân
 
 <p align="center">
   <a href="https://github.com/yuurei-labs/rozumari/releases?q=%22%40rozumari%2Fapi%22&expanded=true">
-    <img src="https://img.shields.io/github/package-json/v/yuurei-labs/rozumari?filename=apps%2Fapi%2Fpackage.json&label=%40rozumari%2Fapi" alt="Version API">
+    <img src="https://img.shields.io/github/package-json/v/yuurei-labs/rozumari?filename=apps%2Fapi%2Fpackage.json&label=%40rozumari%2Fapi" alt="Phiên bản API">
   </a>
   <a href="https://github.com/yuurei-labs/rozumari/releases?q=%22%40rozumari%2Fweb%22&expanded=true">
-    <img src="https://img.shields.io/github/package-json/v/yuurei-labs/rozumari?filename=apps%2Fweb%2Fpackage.json&label=%40rozumari%2Fweb" alt="Version Web">
+    <img src="https://img.shields.io/github/package-json/v/yuurei-labs/rozumari?filename=apps%2Fweb%2Fpackage.json&label=%40rozumari%2Fweb" alt="Phiên bản Web">
   </a>
   <a href="https://github.com/yuurei-labs/rozumari/releases?q=%22%40rozumari%2Fmobile%22&expanded=true">
-    <img src="https://img.shields.io/github/package-json/v/yuurei-labs/rozumari?filename=apps%2Fmobile%2Fpackage.json&label=%40rozumari%2Fmobile" alt="Version Mobile">
+    <img src="https://img.shields.io/github/package-json/v/yuurei-labs/rozumari?filename=apps%2Fmobile%2Fpackage.json&label=%40rozumari%2Fmobile" alt="Phiên bản Mobile">
   </a>
   <a href="https://github.com/yuurei-labs/rozumari/releases?q=%22%40rozumari%2Ffirmware%22&expanded=true">
-    <img src="https://img.shields.io/github/package-json/v/yuurei-labs/rozumari?filename=packages%2Ffirmware%2Fpackage.json&label=%40rozumari%2Ffirmware" alt="Version Firmware">
+    <img src="https://img.shields.io/github/package-json/v/yuurei-labs/rozumari?filename=packages%2Ffirmware%2Fpackage.json&label=%40rozumari%2Ffirmware" alt="Phiên bản Firmware">
   </a>
-  <a href="LICENSE">
-    <img src="https://img.shields.io/github/license/yuurei-labs/rozumari" alt="License">
+  <a href="../LICENSE">
+    <img src="https://img.shields.io/github/license/yuurei-labs/rozumari" alt="Giấy phép">
   </a>
 </p>
 
-## **Tổng quan**
+**Rozumari** là hệ thống hộp thuốc thông minh ứng dụng IoT, được phát triển nhằm hỗ trợ người cao tuổi và bệnh nhân thực hiện lịch uống thuốc. Hệ thống kết hợp thiết bị nhả thuốc tự động, firmware nhúng, máy chủ backend, ứng dụng web và ứng dụng di động để hỗ trợ người dùng tuân thủ lịch dùng thuốc, đồng thời giúp người chăm sóc theo dõi trạng thái thiết bị và kết quả nhả thuốc.
 
-**Rozumari** là hệ thống hộp thuốc thông minh IoT được thiết kế nhằm hỗ trợ **người cao tuổi và trẻ nhỏ** tuân thủ lịch uống thuốc hàng ngày. Hệ thống tự động nhả thuốc theo giờ đã hẹn, phát thông báo qua màn hình LCD và còi Buzzer, tự động kiểm tra số lượng thuốc rơi qua cảm biến và lập tức gửi cảnh báo về máy chủ để thông báo cho phụ huynh/người chăm sóc nếu xảy ra tình trạng quên uống thuốc hoặc bất thường.
+## Video demo
 
-- **Đề tài:** Thiết kế hộp thuốc thông minh hỗ trợ người già và trẻ nhỏ
+[![Video demo hệ thống Rozumari](https://img.youtube.com/vi/syscZir9Iwc/hqdefault.jpg)](https://youtu.be/syscZir9Iwc?si=fBr9QWwq3Cb5etOe)
+
+## Thông tin đề tài
+
+- **Tên đề tài:** Hộp thuốc hổ trợ người già và bệnh nhân
 - **Mã học phần:** 422001423801
 - **Giảng viên hướng dẫn:** ThS. Trần Hồng Vinh
 
-### **Ý nghĩa tên gọi "Rozumari"**
+### Thành viên thực hiện
 
-**Rozumari** (ローズマリー) trong tiếng Nhật có nghĩa là **Cây Hương Thảo** (Rosemary) — loài thảo dược nổi tiếng từ lâu trong y học với khả năng **kích thích trí não, cải thiện tư duy và tăng cường trí nhớ**. Lấy cảm hứng từ đặc tính này, dự án được đặt tên là **Rozumari** với mong muốn trở thành "trợ lý ghi nhớ" tin cậy, giúp hỗ trợ người già (vốn hay quên do tuổi tác) và trẻ nhỏ (chưa tự giác hoặc chưa có khả năng tự quản lý liều dùng) uống thuốc đúng giờ, đúng liều lượng.
+| MSSV     | Họ và tên   | Phụ trách |
+| -------- | ----------- | --------- |
+| 22653991 | Trần Tiên   | Phần mềm  |
+| 22637811 | Đào Anh Huy | Phần cứng |
 
-### **Thành viên nhóm**
+## Các chức năng chính
 
-| **MSSV** | **Họ và tên** | **Email**                | **Vai trò** |
-| -------- | ------------- | ------------------------ | ----------- |
-| 22653991 | Trần Tiên     | tiesen243@tiesen.id.vn   | Phần mềm    |
-| 22637811 | Đào Anh Huy   | ninjahuykunfbi@gmail.com | Phần cứng   |
+### 1. Quản lý lịch uống thuốc
 
-## **Tính năng chính**
+- Tạo lịch uống thuốc theo khoảng ngày, các ngày trong tuần và thời điểm cụ thể.
+- Cấu hình một hoặc nhiều loại thuốc trong mỗi khung lịch, kèm số lượng cần nhả.
+- Hỗ trợ phân loại thuốc bắt buộc và thuốc tùy chọn trong một lần nhả.
+- Xem, cập nhật lịch và truy xuất các lịch cần thực hiện trong ngày.
+- Kiểm tra dữ liệu lịch, số lượng thuốc và trạng thái trước khi thực hiện nhả thuốc.
 
-- **Nhả thuốc tự động & An toàn tuyệt đối:** Thuốc được tự động thả xuống từ ngăn chứa theo lịch hẹn—người dùng không thể tự mở hộp thủ công nhằm tránh việc trẻ nhỏ lấy nhầm hoặc người già uống quá liều.
-- **Hiển thị & Cảnh báo âm thanh:** Trang bị màn hình LCD hiển thị chi tiết liều dùng và còi Buzzer phát âm thanh nhắc nhở khi đến giờ uống thuốc.
-- **Kiểm tra nhả thuốc & Tuân thủ:** Tự động phát hiện thuốc đã rơi đủ số lượng hay chưa và giám sát xem bệnh nhân đã lấy thuốc ra uống hay chưa.
-- **Cảnh báo người chăm sóc thời gian thực:** Phát hiện các bất thường hoặc việc bỏ lỡ liều dùng, lập tức đồng bộ trạng thái về server để gửi Email và thông báo trên ứng dụng di động cho phụ huynh/người chăm sóc.
-- **Quản lý đa nền tảng:** Giao diện Web Dashboard và Mobile App hỗ trợ cài đặt lịch trình, quản lý đơn thuốc và theo dõi lịch sử uống thuốc từ xa.
+### 2. Nhả thuốc tự động và theo dõi trạng thái
 
-## **Kiến trúc hệ thống**
+- Firmware điều khiển cơ cấu động cơ để đưa thuốc từ ngăn chứa đến khay nhận theo lịch.
+- Cảm biến hồng ngoại (IR) phát hiện thuốc đi qua đường nhả và kiểm tra khu vực nhận thuốc.
+- Đối chiếu số lượng phát hiện được với số lượng đã cấu hình để xác định kết quả nhả.
+- Cơ cấu ngăn kéo và còi buzzer hỗ trợ thông báo khi thuốc đã sẵn sàng để người dùng lấy.
+- Màn hình LCD hiển thị thông tin thiết bị, lịch uống thuốc và thông báo trạng thái.
+- Kết quả thực hiện được đồng bộ về backend để cập nhật tiến trình lịch.
 
-1. **Phần cứng (Hardware):** Sử dụng vi điều khiển kết nối cơ cấu động cơ nhả thuốc, màn hình LCD, còi Buzzer và hệ thống cảm biến giám sát số lượng thuốc rơi cùng trạng thái lấy thuốc.
-2. **Phần mềm (Software):** Bao gồm REST API Backend quản lý lịch trình, Web Dashboard cho quản trị viên/người dùng và Mobile App hỗ trợ trung tâm thông báo trong ứng dụng & kích hoạt gửi Email cảnh báo.
-3. **Truyền thông (Communication):** Kết nối Wi-Fi độ trễ thấp sử dụng giao thức **Real-Time Streaming** giúp đồng bộ dữ liệu hai chiều tức thì giữa thiết bị phần cứng, máy chủ đám mây và các ứng dụng client.
+**Lưu ý:** Hệ thống theo dõi tín hiệu nhả thuốc và một số thao tác nhận thuốc, nhưng không thể xác nhận người dùng đã thực sự nuốt thuốc.
+
+### 3. Quản lý thiết bị và cấu hình
+
+- Quản trị viên có thể khởi tạo và quản lý thiết bị trên hệ thống.
+- Liên kết hoặc hủy liên kết thiết bị với tài khoản người dùng thông qua quy trình liên kết và mã QR.
+- Cấu hình Wi-Fi và các thông số thiết bị qua Bluetooth Low Energy (BLE).
+- Quản lý các ngăn chứa, tên ngăn và số lượng thuốc.
+- Hỗ trợ thay thế, thêm hoặc trừ số lượng tồn kho.
+- Khi một lần nhả thuốc được ghi nhận thành công, số lượng tương ứng trong ngăn chứa có thể được cập nhật giảm.
+
+### 4. Ứng dụng web và di động
+
+**Web Dashboard**
+
+- Quản lý tài khoản người dùng và thiết bị.
+- Theo dõi lịch uống thuốc, trạng thái thực hiện và thông tin tồn kho.
+- Quản lý ngăn chứa và thao tác nhả thuốc theo các chức năng được hỗ trợ.
+- Cung cấp giao diện quản trị người dùng và thiết bị.
+
+**Mobile Application**
+
+- Theo dõi tổng quan thiết bị và lịch uống thuốc.
+- Xem trạng thái lịch và thông tin liên quan đến việc nhả thuốc.
+- Xem danh sách thông báo, phân nhóm theo thời gian và số lượng thông báo chưa đọc.
+- Quản lý thông tin tài khoản và các tài khoản OAuth được liên kết.
+
+### 5. Thông báo và đồng bộ thời gian thực
+
+- Lưu thông báo từ thiết bị và hệ thống theo các mức thông tin, cảnh báo và lỗi.
+- Cung cấp lịch sử thông báo trên ứng dụng.
+- Sử dụng WebSocket làm cơ chế giao tiếp thời gian thực thống nhất giữa các thành phần của hệ thống.
+- Đồng bộ thông tin thiết bị và lịch uống thuốc giữa backend và firmware.
+
+## Kiến trúc hệ thống
+
+Rozumari được chia thành bốn thành phần chính:
+
+1. **Thiết bị nhúng:** Firmware trên vi điều khiển điều khiển màn hình, cơ cấu động cơ nhả thuốc, còi buzzer, nút nhấn và các cảm biến hồng ngoại.
+2. **Backend:** Dịch vụ Bun và TypeScript sử dụng Effect, cung cấp xác thực, quản lý người dùng, thiết bị, lịch uống thuốc, tồn kho, thông báo và giao tiếp thời gian thực. Dữ liệu được lưu trữ bằng PostgreSQL thông qua Drizzle ORM.
+3. **Ứng dụng người dùng:** Web Dashboard xây dựng bằng React và ứng dụng di động React Native/Expo phục vụ quản lý, theo dõi hệ thống.
+4. **Các gói dùng chung:** API contract, thư viện tiện ích và UI components dùng chung giữa các ứng dụng.
+
+## Công nghệ sử dụng
+
+| Thành phần | Công nghệ |
+| --- | --- |
+| Backend | Bun, TypeScript, Effect, Effect HTTP API |
+| Cơ sở dữ liệu | PostgreSQL, Drizzle ORM |
+| Web | React, React Router |
+| Mobile | React Native, Expo Router |
+| Firmware | MicroPython, màn hình ST7735, BLE, điều khiển động cơ và cảm biến |
+| Giao tiếp thời gian thực | WebSocket |
+| Quản lý monorepo | Bun workspaces, Turborepo |
+| Thiết kế phần cứng và danh sách linh kiện | Các tệp thiết kế EDA, [danh sách linh kiện](./bom.pdf) |
 
 ## Cấu trúc dự án
 
-```plain
+```text
+.
 ├── apps/
-│   ├── api/        # REST API / Backend dịch vụ quản lý lịch trình & thông báo
-│   ├── mobile/     # Ứng dụng di động nhận cảnh báo dành cho người chăm sóc
-│   └── web/        # Web Dashboard cho quản trị viên và người dùng thiết lập lịch
+│   ├── api/        # Backend API và dịch vụ thời gian thực
+│   ├── mobile/     # Ứng dụng di động
+│   └── web/        # Web Dashboard
 ├── packages/
-│   ├── eda/        # File thiết kế mạch điện tử & sơ đồ nguyên lý (EDA)
-│   ├── contract/   # API Contract định nghĩa kiểu dữ liệu dùng chung (Shared Types)
-│   ├── firmware/   # Mã nguồn nhúng cho vi điều khiển điều khiển hộp thuốc
-│   ├── lib/        # Các thư viện & tiện ích dùng chung trong toàn bộ hệ thống
-│   └── ui/         # Thư viện UI Components & Styles dùng chung cho Web/Mobile
-├── docs/           # Tài liệu kỹ thuật & báo cáo đồ án
-└── README.md       # Tổng quan dự án và hướng dẫn sử dụng
+│   ├── contract/   # API contract và schema dùng chung
+│   ├── eda/        # Tệp thiết kế mạch điện tử
+│   ├── firmware/   # Firmware MicroPython cho thiết bị
+│   ├── lib/        # Thư viện tiện ích dùng chung
+│   └── ui/         # UI components dùng chung
+├── docs/           # Tài liệu dự án
+├── LICENSE
+└── README.md
 ```
 
-## Hướng phát triển tương lai
+## Phạm vi và giới hạn hiện tại
 
-- **Tự động kiểm kê số lượng thuốc:** Ứng dụng công nghệ xử lý ảnh (Computer Vision) hoặc cảm biến trọng lượng để tự động đếm và quản lý số lượng thuốc còn lại trong hộp, loại bỏ việc phải nhập tay thủ công.
+- Kết quả nhả thuốc được xác định dựa trên cảm biến và tín hiệu tương tác của thiết bị; đây không phải bằng chứng xác nhận người dùng đã uống hoặc nuốt thuốc.
+- Hệ thống hiện có chức năng lưu và hiển thị thông báo trong ứng dụng. Không nên hiểu điều này là xác nhận rằng hạ tầng push notification hoặc email cảnh báo cho người chăm sóc đã được cấu hình đầy đủ.
 
-- **Nâng cấp khả năng nhận diện thuốc:** Nâng cấp từ cảm biến hồng ngoại (IR) hiện tại lên hệ thống camera/AI nhận diện thị giác để xác minh chính xác vật thể rớt xuống là thuốc (tránh nhận diện sai khi có vật thể lạ rơi vào).
+## Hướng phát triển
 
-- **Hệ thống tương tác giọng nói:** Tích hợp nhận diện giọng nói và phản hồi âm thanh giúp người già và trẻ em dễ dàng tương tác rảnh tay.
+Một số hướng có thể tiếp tục nghiên cứu và phát triển:
 
-- **Quản lý đa người dùng:** Mở rộng khả năng phần cứng và phần mềm để hỗ trợ phân lịch uống thuốc riêng biệt cho nhiều thành viên (vừa cho ông bà, vừa cho cháu) trong cùng hộ gia đình.
+- **Kiểm kê thuốc tự động:** Nghiên cứu cảm biến trọng lượng hoặc xử lý ảnh để ước lượng số lượng thuốc còn lại trong từng ngăn.
+- **Nhận diện thuốc:** Nghiên cứu camera và xử lý ảnh để phân biệt thuốc với các vật thể khác.
+- **Tương tác bằng giọng nói:** Bổ sung hướng dẫn và điều khiển bằng giọng nói để hỗ trợ người dùng gặp khó khăn khi thao tác.
+- **Quản lý nhiều bệnh nhân:** Mở rộng mô hình thiết bị và lịch để phục vụ nhiều hồ sơ bệnh nhân.
+- **Phân tích mức độ tuân thủ:** Tổng hợp dữ liệu lịch sử để hỗ trợ người chăm sóc nhận biết các xu hướng bỏ lỡ lịch.
 
-- **Phân tích hành vi tuân thủ:** Sử dụng học máy (Machine Learning) để phân tích thói quen uống thuốc của bệnh nhân và dự đoán các nguy cơ bỏ lỡ liều dùng.
-
-## Kết luận
-
-Hệ thống **Rozumari** mang đến một giải pháp toàn diện kết hợp giữa phần cứng và phần mềm nhằm giải quyết vấn đề quên, uống sai liều hoặc tự ý lấy thuốc ở **người cao tuổi và trẻ nhỏ**. Bằng việc thay thế thao tác phân loại thuốc thủ công bằng cơ chế nhả thuốc tự động khóa an toàn, kiểm tra bằng cảm biến thời gian thực và gửi cảnh báo từ xa đa kênh, hệ thống giúp giảm thiểu tối đa các sai sót y tế nguy hiểm. Qua đó, Rozumari đem lại sự an tâm tuyệt đối cho các phụ huynh và người chăm sóc trong gia đình, góp phần nâng cao chất lượng theo dõi sức khỏe dài hạn.
+Đây là các định hướng tương lai, không phải những chức năng đã được xác nhận là hoàn thiện trong phiên bản hiện tại.
 
 ## Giấy phép
 
-Dự án này là mã nguồn mở và được phát hành theo Apache License 2.0. Xem file [LICENSE](../LICENSE) để biết thêm chi tiết.
+Dự án được phát hành theo giấy phép Apache License 2.0. Xem tệp [LICENSE](../LICENSE) để biết thêm chi tiết.

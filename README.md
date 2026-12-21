@@ -1,6 +1,6 @@
 [English](./docs/README.md) | [Tiếng Việt](./docs/README.vi.md)
 
-# Rozumari (ローズマリー): Design of an Assistive Smart Pillbox for the Elderly and Children
+# Rozumari (ローズマリー) — Medication Box Supporting the Elderly and Patients
 
 <p align="center">
   <a href="https://github.com/yuurei-labs/rozumari/releases?q=%22%40rozumari%2Fapi%22&expanded=true">
@@ -15,79 +15,123 @@
   <a href="https://github.com/yuurei-labs/rozumari/releases?q=%22%40rozumari%2Ffirmware%22&expanded=true">
     <img src="https://img.shields.io/github/package-json/v/yuurei-labs/rozumari?filename=packages%2Ffirmware%2Fpackage.json&label=%40rozumari%2Ffirmware" alt="Version Firmware">
   </a>
-  <a href="LICENSE">
+  <a href="./LICENSE">
     <img src="https://img.shields.io/github/license/yuurei-labs/rozumari" alt="License">
   </a>
 </p>
 
-## Introduction
+Rozumari is an IoT-based medication management and dispensing system developed to support elderly people and patients in following their medication schedules. It combines an automated pillbox, embedded firmware, a backend service, and web and mobile applications to help users follow prescribed schedules and let caregivers monitor device and dispensing status.
 
-**Rozumari** is an IoT-enabled smart pillbox system designed to assist elderly individuals and young children in adhering to their daily medication schedules. The system automatically unlocks the appropriate compartment at pre-scheduled times, broadcasts audio reminders, and immediately alerts caregivers if a patient misses a dose or opens the wrong compartment.
+## Demo
 
-- **Course Code:** 422001423801
+Watch the system demonstration:
 
+[![Rozumari demo video](https://img.youtube.com/vi/syscZir9Iwc/hqdefault.jpg)](https://youtu.be/syscZir9Iwc?si=fBr9QWwq3Cb5etOe)
+
+## Project information
+
+- **Project title:** Medication Box Supporting the Elderly and Patients
+- **Course code:** 422001423801
 - **Supervisor:** M.Sc. Tran Hong Vinh
 
-### **Name Origin**
+### Team members
 
-**Rozumari** (ローズマリー) is the Japanese word for **Rosemary** — a herb long renowned in medicine for its ability to **stimulate cognitive function, boost mental clarity, and enhance memory**. Inspired by these characteristics, the project was named **Rozumari** to serve as a reliable "memory assistant," helping elderly users take their medication accurately while compensating for age-related memory decline.
+| Student ID | Name        | Responsibility |
+| ---------- | ----------- | -------------- |
+| 22653991   | Tran Tien   | Software       |
+| 22637811   | Dao Anh Huy | Hardware       |
 
-### **Team Members**
+## Main capabilities
 
-| **ID**   | **Name**    | **Email**                | **Role** |
-| -------- | ----------- | ------------------------ | -------- |
-| 22653991 | Tran Tien   | tiesen243@tiesen.id.vn   | Software |
-| 22637811 | Dao Anh Huy | ninjahuykunfbi@gmail.com | Hardware |
+### Medication schedules
 
-## **Key Features**
+- Create medication schedules with date ranges, weekdays, and scheduled times.
+- Configure one or more medicines for a schedule slot, including the required quantity.
+- Support required and optional dispensing items.
+- View and update schedules, including the schedules due today.
 
-- **Automated Medication Dispensing:** Medications are automatically dropped from the compartment at scheduled times—users cannot open the box manually.
-- **On-Device Display & Audio Alerts:** Features an LCD screen to display dosage details and a built-in buzzer to sound alerts when it is time to take medicine.
-- **Smart Drop & Adherence Detection:** Automatically checks if the correct amount of medication has been dropped and monitors whether the patient actually took their dose.
-- **Real-Time Caregiver Alerts:** Detects missed doses or dispensing anomalies and immediately synchronizes status reports with the server to notify caregivers via email and in-app notifications.
-- **Cross-Platform Management:** Web dashboard and mobile application for remotely configuring schedules, managing prescriptions, and tracking adherence history.
+### Automated dispensing device
 
-## **System Architecture**
+- Dispense scheduled medicine using the device's motorized mechanism.
+- Use infrared sensors to detect medicine passing through the dispensing path and to check the collection area.
+- Compare the detected drop count with the configured quantity and record the dispensing outcome.
+- Use a drawer mechanism and buzzer to notify the user that medicine is ready for collection.
+- Show the current device state, schedule information, and user messages on the LCD.
 
-1. **Hardware Layer:** Microcontroller interfaced with servo motors (compartment opening), an audio speaker, and sensors to monitor compartment status.
-2. **Software Layer:** Backend REST API service for scheduling, a Web dashboard for management, and a Mobile app with Push Notifications for caregivers.
-3. **Communication Layer:** Low-latency Wi-Fi protocol for seamless real-time data sync across hardware, cloud services, and client applications.
+The device observes dispensing and collection-related signals. It **does not confirm that a person has swallowed the medicine**.
 
-## **System Architecture**
+### Device setup and inventory
 
-1. **Hardware Layer:** Microcontroller interfaced with a motor mechanism for automated medication dispensing, an LCD display, a buzzer alert, and sensors to detect pill count and patient pickup status.
-2. **Software Layer:** Backend REST API service for schedule management, a Web dashboard for administration, and a Mobile app that features in-app notification centers and email alert triggers.
-3. **Communication Layer:** Low-latency Wi-Fi connection utilizing **Real-Time Streaming** protocols for instant bidirectional data sync between the hardware device, cloud server, and client apps.
+- Provision and manage devices from the backend.
+- Link or unlink a device to a user through the device-linking flow and QR code.
+- Configure device Wi-Fi and settings through Bluetooth Low Energy (BLE).
+- Manage compartments and their medicine quantities.
+- Update inventory through replacement, addition, and subtraction operations; successful dispensing can decrement the corresponding compartment quantity.
 
-## Project Structure
+### Web and mobile applications
 
-```plain
+- Manage accounts, devices, compartments, and medication schedules.
+- Review dispensing status and schedule progress.
+- View notifications and unread notification counts.
+- Provide administration screens for user and device management.
+
+### Notifications and real-time communication
+
+- Store device and system notifications with information, warning, and error levels.
+- View notification history in the mobile application.
+- Use WebSocket communication for real-time events and commands across the system.
+- Synchronize device information and schedules between the backend and firmware.
+
+## System architecture
+
+Rozumari is organized into four main layers:
+
+1. **Embedded device:** Microcontroller firmware controls the display, motorized dispensing mechanism, buzzer, buttons, and infrared sensors.
+2. **Backend:** A Bun and TypeScript service built with Effect provides authentication, user and device management, medication schedules, inventory operations, notifications, and real-time communication. Drizzle ORM is used for persistence with PostgreSQL.
+3. **Client applications:** A React web dashboard and a React Native/Expo mobile application provide system management and monitoring.
+4. **Shared packages:** Shared API contracts, libraries, and UI components keep data structures and behavior consistent across applications.
+
+## Technology stack
+
+| Area | Technologies |
+| --- | --- |
+| Backend | Bun, TypeScript, Effect, Effect HTTP API |
+| Database | PostgreSQL, Drizzle ORM |
+| Web | React, React Router |
+| Mobile | React Native, Expo Router, TanStack Query |
+| Firmware | MicroPython, ST7735 display, BLE, motor and sensor control |
+| Real-time | WebSocket |
+| Monorepo | Bun workspaces, Turborepo |
+| Hardware design and bill of materials | EDA project files, [bill of materials](./docs/bom.pdf) |
+
+## Repository structure
+
+```text
+.
 ├── apps/
-│   ├── api/        # Backend API service for managing schedules & notifications
-│   ├── mobile/     # Mobile app for caregivers to monitor status & receive alerts
-│   └── web/        # Web dashboard for schedule configuration & system management
+│   ├── api/        # Backend API and real-time services
+│   ├── mobile/     # Mobile application
+│   └── web/        # Web dashboard
 ├── packages/
-│   ├── contract/   # API contracts & shared TypeScript interfaces/types
-│   └── eda/        # Electronic Design Automation (EDA) files & schematics
-│   ├── firmware/   # Embedded source code for the pillbox microcontroller
-│   ├── lib/        # Shared utility libraries across backend and frontend
-│   └── ui/         # Shared UI components & design system for Web/Mobile
-├── docs/           # Technical documentation & project thesis reports
-└── README.md       # Project overview & quickstart instructions
+│   ├── contract/   # Shared API contracts and schemas
+│   ├── eda/        # Electronic design files
+│   ├── firmware/   # MicroPython device firmware
+│   ├── lib/        # Shared utilities
+│   └── ui/         # Shared UI components
+├── docs/           # Project documentation
+├── LICENSE
+└── README.md
 ```
 
-## **Future Enhancements**
+## Current scope and limitations
 
-- **Automated Medication Inventory Tracking:** Implement computer vision or weight-based sensing to automatically count and track remaining pill quantities inside the box, eliminating manual inventory input.
-- **Enhanced Medication Verification:** Upgrade from simple infrared (IR) beam-break detection to AI/Camera-based optical recognition to verify whether dropped items are actually medication (preventing false positives from foreign objects).
-- **Voice Interaction System:** Integrate voice recognition and audio prompts for direct, hands-free interaction with elderly users.
-- **Multi-User Profile Management:** Expand hardware and software capacity to support personalized dispensing schedules for multiple users in a single household.
-- **Adherence Analytics:** Utilize machine learning to analyze patient adherence trends and predict potential missed dosage patterns.
+- Dispensing results are inferred from device sensors and interaction signals; they are not proof of medication ingestion.
+- Notification history is available in the application. Do not interpret this as confirmation that mobile push notifications or caregiver email alerts are configured.
 
-## Conclusion
+## Future work
 
-The **Rozumari** system, provides a comprehensive, hardware-software integrated solution aimed at solving medication non-adherence among senior citizens. By replacing manual medication sorting with secure automated dispensing, real-time sensor verification, and multi-channel remote alerts, the system minimizes human error and reduces health risks associated with forgotten or duplicate doses. Furthermore, it delivers peace of mind to family members and caregivers through transparent status tracking, contributing to better long-term healthcare management for elderly individuals living independently.
+Potential improvements include more reliable pill identification, automatic inventory measurement, voice interaction, support for multiple patient profiles per device, and richer adherence analytics. These are future directions rather than claims about currently implemented features.
 
 ## License
 
-This project is open-source and available under the Apache License 2.0. See the [LICENSE](./LICENSE) file for more details.
+Rozumari is distributed under the Apache License 2.0. See [LICENSE](./LICENSE) for details.
