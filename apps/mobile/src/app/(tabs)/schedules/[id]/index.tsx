@@ -14,9 +14,9 @@ import { formatDate } from '@rozumari/ui/lib/utils'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useLocalSearchParams } from 'expo-router'
 import { useTranslation } from 'react-i18next'
-import { View } from 'react-native'
+import { ScrollView, View } from 'react-native'
 
-import { ActivityIndicator } from '@/components/native'
+import { ActivityIndicator, RefreshControl } from '@/components/native'
 import { useRuntime } from '@/hooks/use-runtime'
 
 const STATUS_MAPPERS = {
@@ -31,7 +31,7 @@ export default function TabsSchedulesDetailsScreen() {
 
   const { api } = useRuntime()
 
-  const { data, isLoading } = useQuery(
+  const { data, isLoading, refetch, isRefetching } = useQuery(
     api.schedule.show.queryOptions({ params: { id } })
   )
 
@@ -46,7 +46,15 @@ export default function TabsSchedulesDetailsScreen() {
   const status = STATUS_MAPPERS[_status]
 
   return (
-    <View className='gap-4 p-4'>
+    <ScrollView
+      contentContainerClassName='gap-4 p-4'
+      refreshControl={
+        <RefreshControl
+          refreshing={isRefetching}
+          onRefresh={refetch as never}
+        />
+      }
+    >
       <Card>
         <CardHeader className='flex-row items-center justify-between'>
           <CardTitle>
@@ -120,6 +128,6 @@ export default function TabsSchedulesDetailsScreen() {
           ))}
         </CardContent>
       </Card>
-    </View>
+    </ScrollView>
   )
 }

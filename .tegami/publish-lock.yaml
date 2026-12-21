@@ -1,59 +1,64 @@
 core:changelogs:
-  - content: "---\npackages:\n  npm:@rozumari/api:\n    type: patch\n  npm:@rozumari/mobile:\n    type: patch\n  npm:@rozumari/web:\n    type: patch\n  npm:@rozumari/firmware:\n    type: patch\n  npm:@rozumari/ui:\n    type: patch\n---\n\n## Bug Fixes & Improvements\n\n- Update project dependencies.\n\n### Firmware\n\n- Prevent schedule status from being updated after execution.\n- Add periodic WebSocket pings to detect connection loss.\n- Fix parsing of chunked HTTP responses.\n- Correct stepper motor rotation angle.\n\n### API\n\n- Add a missing unique index to the schedules table.\n\n### Web\n\n- Fix notification layout issues.\n- Improve schedule time selection precision by reducing the time picker interval from 5 minutes to 1 minute.\n\n### Mobile\n\n- Improve schedule time selection precision by reducing the time picker interval from 5 minutes to 1 minute.\n"
-    filename: 2026-12-18-mxsl7npa.md
+  - content: "---\npackages:\n  npm:@rozumari/firmware:\n    type: minor\n  npm:@rozumari/ui:\n    type: minor\n  npm:@rozumari/web:\n    type: minor\n  npm:@rozumari/tsconfig:\n    type: minor\n  npm:@rozumari/api:\n    type: minor\n  npm:@rozumari/eda:\n    type: minor\n  npm:@rozumari/mobile:\n    type: minor\n  npm:@rozumari/contract:\n    type: minor\n  npm:@rozumari/lib:\n    type: minor\n  npm:@rozumari/oxlint:\n    type: minor\n  npm:@rozumari/github:\n    type: minor\n---\n\n# Rozumari 0.3.0\n\nThis release marks the stable 0.3.0 milestone for Rozumari, bringing updates across the project's packages, documentation, dependencies, and hardware design.\n\n## Changes\n\n- **Documentation:** Updated and improved project documentation.\n- **Dependencies:** Updated project dependencies across packages.\n- **Hardware:** Adjusted the discard motor angle to improve the mechanical configuration.\n- **Release:** Promoted the project to the stable 0.3.0 release.\n"
+    filename: 2026-12-21-mxwle1en.md
     v: 0.0.0
 core:packages:
   - id: npm:rozumari
     updated: false
-  - id: npm:@rozumari/oxlint
-    updated: false
-  - id: npm:@rozumari/github
-    updated: false
   - changelogIds:
-      - 2026-12-18-mxsl7npa.md
+      - 2026-12-21-mxwle1en.md
+    id: npm:@rozumari/oxlint
+    updated: true
+  - changelogIds:
+      - 2026-12-21-mxwle1en.md
+    id: npm:@rozumari/tsconfig
+    updated: true
+  - changelogIds:
+      - 2026-12-21-mxwle1en.md
+    id: npm:@rozumari/contract
+    updated: true
+  - changelogIds:
+      - 2026-12-21-mxwle1en.md
+    id: npm:@rozumari/github
+    updated: true
+  - changelogIds:
+      - 2026-12-21-mxwle1en.md
     id: npm:@rozumari/web
     updated: true
   - changelogIds:
-      - 2026-12-18-mxsl7npa.md
-    id: npm:@rozumari/api
-    updated: true
-  - id: npm:@rozumari/contract
-    updated: false
-  - changelogIds:
-      - 2026-12-18-mxsl7npa.md
+      - 2026-12-21-mxwle1en.md
     id: npm:@rozumari/firmware
     updated: true
-  - id: npm:@rozumari/tsconfig
-    updated: false
   - changelogIds:
-      - 2026-12-18-mxsl7npa.md
+      - 2026-12-21-mxwle1en.md
+    id: npm:@rozumari/api
+    updated: true
+  - changelogIds:
+      - 2026-12-21-mxwle1en.md
     id: npm:@rozumari/ui
     updated: true
-  - id: npm:@rozumari/eda
-    updated: false
   - changelogIds:
-      - 2026-12-18-mxsl7npa.md
+      - 2026-12-21-mxwle1en.md
+    id: npm:@rozumari/lib
+    updated: true
+  - changelogIds:
+      - 2026-12-21-mxwle1en.md
     id: npm:@rozumari/mobile
     updated: true
-  - id: npm:@rozumari/lib
-    updated: false
-  - id: npm:@rozumari/lib
-    updated: false
   - changelogIds:
-      - 2026-12-15-mxo858uv.md
-    id: npm:@rozumari/web
+      - 2026-12-21-mxwle1en.md
+    id: npm:@rozumari/eda
     updated: true
 npm:packages:
   - id: npm:rozumari
   - id: npm:@rozumari/oxlint
+  - id: npm:@rozumari/tsconfig
+  - id: npm:@rozumari/contract
   - id: npm:@rozumari/github
   - id: npm:@rozumari/web
-  - id: npm:@rozumari/api
-  - id: npm:@rozumari/web
-  - id: npm:@rozumari/contract
   - id: npm:@rozumari/firmware
-  - id: npm:@rozumari/tsconfig
+  - id: npm:@rozumari/api
   - id: npm:@rozumari/ui
-  - id: npm:@rozumari/eda
-  - id: npm:@rozumari/mobile
   - id: npm:@rozumari/lib
+  - id: npm:@rozumari/mobile
+  - id: npm:@rozumari/eda

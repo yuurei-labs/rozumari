@@ -29,7 +29,7 @@ export const UpdateScheduleTimePicker = () => {
             <DateTimePicker
               mode='time'
               display='spinner'
-              minuteInterval={5}
+              minuteInterval={1}
               positiveButton={{ textColor: foregroundColor }}
               negativeButton={{ textColor: foregroundColor }}
               value={

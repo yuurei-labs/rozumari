@@ -41,6 +41,9 @@ class SubcribeTask(Singleton):
             + self._config.device.get("id", "")
         )
 
+        self._pending_emits: list[dict] = []
+        self._heartbeat_task: asyncio.Task | None = None
+
     async def execute(self) -> None:
         self._logger.info("Subcribe processor task started after 3 seconds.")
         await asyncio.sleep(3)
@@ -76,6 +79,7 @@ class SubcribeTask(Singleton):
                     self._set_status(_t("lcd_connected_ws"))
 
                 self._connected_once = True
+                await self._flush_pending_emits()
                 self._heartbeat_task = asyncio.create_task(self._heartbeat(client))
 
                 while await client.open():
@@ -103,6 +107,10 @@ class SubcribeTask(Singleton):
                     self._set_status(_t("lcd_ws_lost"), self._display._lcd.RED)
 
             finally:
+                if self._heartbeat_task is not None:
+                    self._heartbeat_task.cancel()
+                    self._heartbeat_task = None
+
                 if not self._http_in_progress:
                     if self._ws is client:
                         self._ws = None
@@ -116,15 +124,11 @@ class SubcribeTask(Singleton):
                 del client
                 gc.collect()
 
-            if self._heartbeat_task is not None:
-                try:
-                    self._heartbeat_task.cancel()
-                except:
-                    pass
-
-            while self._http_in_progress:
-                await asyncio.sleep_ms(100)
-            await asyncio.sleep(3)
+            if self._http_in_progress:
+                while self._http_in_progress:
+                    await asyncio.sleep_ms(100)
+            else:
+                await asyncio.sleep(3)
 
     async def run_http(self, service, *args):
         if self._http_in_progress:
@@ -295,7 +299,23 @@ class SubcribeTask(Singleton):
         client = self._ws
 
         if client is not None:
-            await client.send(json.dumps(payload))
+            try:
+                await client.send(json.dumps(payload))
+                return
+            except Exception as e:
+                self._logger.error(f"Emit failed: {e}")
+
+        self._pending_emits.append(payload)
+
+    async def _flush_pending_emits(self) -> None:
+        while self._pending_emits and self._ws is not None:
+            payload = self._pending_emits[0]
+            try:
+                await self._ws.send(json.dumps(payload))
+                self._pending_emits.pop(0)
+            except Exception as e:
+                self._logger.error(f"Flush emit failed: {e}")
+                break
 
     def _set_status(self, status: str, color: int | None = None) -> None:
         self._status_id = getattr(self, "_status_id", 0) + 1
@@ -352,29 +372,23 @@ class SubcribeTask(Singleton):
 
         self._display.render_items(items, start_y=45, max_items=6)
 
-    async def _heartbeat(self, client: AsyncWebsocketClient):
-        while await client.open():
-            for _ in range(30):
-                await asyncio.sleep(1)
+    async def _heartbeat(self, client: AsyncWebsocketClient) -> None:
+        try:
+            while await client.open() and not self._http_in_progress:
+                await asyncio.sleep(30)
 
                 if not await client.open() or self._http_in_progress:
-                    return
+                    break
 
-            try:
-                client._pong_received = False
-                await client.ping(b"ping")
-                for _ in range(10):
-                    await asyncio.sleep(1)
-                    if client._pong_received:
-                        self._logger.debug("Heartbeat: pong received")
-                        break
+                try:
+                    await client.ping()
+                    if not await client.wait_pong(5):
+                        raise TimeoutError("WebSocket Pong timeout")
 
-                    if not await client.open():
-                        return
-                else:
-                    self._logger.warning("Heartbeat timeout, reconnecting")
-                    return await client.close()
+                except Exception as e:
+                    self._logger.error(f"WebSocket ping failed: {e}")
+                    await client.close()
+                    break
 
-            except Exception as e:
-                self._logger.error(f"Heartbeat failed: {e}")
-                return await client.close()
+        except asyncio.CancelledError:
+            pass

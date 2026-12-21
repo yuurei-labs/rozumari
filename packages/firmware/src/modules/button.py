@@ -48,15 +48,7 @@ class Button(Singleton):
         self._pressed_flag = False
 
     def consume_pressed(self) -> bool:
-        """Check and consume a button press event.
-
-        Returns:
-            True if a press event is detected, otherwise False.
-        """
-        if self._pressed_flag or self._btn.is_active:
-            self._pressed_flag = False
-            return True
-        return False
+        return bool(self._pressed_flag or self._btn.is_active)
 
     def check_long_press(self, duration_ms: int = 5000) -> bool:
         """Check whether the button has been held for the specified duration.
