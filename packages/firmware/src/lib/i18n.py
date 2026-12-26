@@ -26,6 +26,9 @@ _TRANSLATIONS = {
         # BLE
         "ble_wifi_success": "WiFi connected and saved!",
         "ble_wifi_failed": "Could not connect to WiFi '{ssid}'!",
+        "ble_wifi_received": "WiFi configuration command received",
+        "ble_general_received": "General configuration command received",
+        "ble_timeout_received": "Timeout configuration command received",
         "ble_general_saved": "General config saved!",
         "ble_timeout_saved": "Timeout config saved!",
         "ble_config_error": "Config error: {error}",
@@ -109,6 +112,9 @@ _TRANSLATIONS = {
         # BLE
         "ble_wifi_success": "Da ket noi va luu WiFi!",
         "ble_wifi_failed": "Khong the ket noi WiFi '{ssid}'!",
+        "ble_wifi_received": "Đã nhận lệnh cấu hình WiFi",
+        "ble_general_received": "Đã nhận lệnh cấu hình chung",
+        "ble_timeout_received": "Đã nhận lệnh cấu hình thời gian chờ",
         "ble_general_saved": "Da luu cau hinh chung!",
         "ble_timeout_saved": "Da luu cau hinh timeout!",
         "ble_config_error": "Loi cau hinh: {error}",
