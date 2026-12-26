@@ -1,44 +1,50 @@
 core:changelogs:
-  - content: "---\npackages:\n  npm:@rozumari/mobile:\n    type: patch\n---\n\n## Bug Fixes\n\n- Request Bluetooth and camera permissions before accessing native features.\n- Remove unnecessary Expo Go environment checks.\n"
-    filename: 2026-12-21-mxxikkv5.md
+  - content: "---\npackages:\n  npm:@rozumari/web:\n    type: patch\n  npm:@rozumari/api:\n    type: patch\n  npm:@rozumari/firmware:\n    type: patch\n  npm:@rozumari/mobile:\n    type: patch\n---\n\n## Patch Changes\n\n- Add firmware support for monitoring Wi-Fi signal strength on the display and showing dispensing results for each item.\n- Add manual drawer and discard gate toggles, with localized status messages, and centralize stepper control.\n- Fix WebSocket pong timeout accounting and adjust connection heartbeat timing; start the subscription task sooner.\n- Correct discard stepper pin order and add an infrared sensor test utility.\n"
+    filename: 2026-12-26-my3y84vk.md
     v: 0.0.0
 core:packages:
   - id: npm:rozumari
     updated: false
-  - id: npm:@rozumari/oxlint
-    updated: false
   - id: npm:@rozumari/github
-    updated: false
-  - id: npm:@rozumari/tsconfig
     updated: false
   - id: npm:@rozumari/eda
     updated: false
-  - id: npm:@rozumari/ui
-    updated: false
-  - id: npm:@rozumari/lib
+  - id: npm:@rozumari/oxlint
     updated: false
   - id: npm:@rozumari/contract
     updated: false
-  - id: npm:@rozumari/firmware
-    updated: false
-  - id: npm:@rozumari/web
-    updated: false
-  - id: npm:@rozumari/api
+  - id: npm:@rozumari/ui
     updated: false
   - changelogIds:
-      - 2026-12-21-mxxikkv5.md
+      - 2026-12-26-my3y84vk.md
+    id: npm:@rozumari/firmware
+    updated: true
+  - id: npm:@rozumari/tsconfig
+    updated: false
+  - id: npm:@rozumari/lib
+    updated: false
+  - changelogIds:
+      - 2026-12-26-my3y84vk.md
     id: npm:@rozumari/mobile
+    updated: true
+  - changelogIds:
+      - 2026-12-26-my3y84vk.md
+    id: npm:@rozumari/web
+    updated: true
+  - changelogIds:
+      - 2026-12-26-my3y84vk.md
+    id: npm:@rozumari/api
     updated: true
 npm:packages:
   - id: npm:rozumari
-  - id: npm:@rozumari/oxlint
   - id: npm:@rozumari/github
-  - id: npm:@rozumari/tsconfig
   - id: npm:@rozumari/eda
-  - id: npm:@rozumari/ui
-  - id: npm:@rozumari/lib
+  - id: npm:@rozumari/oxlint
   - id: npm:@rozumari/contract
+  - id: npm:@rozumari/ui
   - id: npm:@rozumari/firmware
+  - id: npm:@rozumari/tsconfig
+  - id: npm:@rozumari/lib
+  - id: npm:@rozumari/mobile
   - id: npm:@rozumari/web
   - id: npm:@rozumari/api
-  - id: npm:@rozumari/mobile

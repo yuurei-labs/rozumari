@@ -1,3 +1,12 @@
+## @rozumari/mobile@0.3.3
+
+### Patch Changes
+
+- Add firmware support for monitoring Wi-Fi signal strength on the display and showing dispensing results for each item.
+- Add manual drawer and discard gate toggles, with localized status messages, and centralize stepper control.
+- Fix WebSocket pong timeout accounting and adjust connection heartbeat timing; start the subscription task sooner.
+- Correct discard stepper pin order and add an infrared sensor test utility.
+
 ## @rozumari/mobile@0.3.2
 
 ### Bug Fixes
