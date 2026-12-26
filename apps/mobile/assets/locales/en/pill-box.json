@@ -16,6 +16,11 @@
     "title": "Pill Box Details",
     "loading": "Loading pill box details...",
     "compartment_list": "Compartment List ({{count}})",
+    "commands": {
+      "toggle_box": "Toggle Box",
+      "toggle_discard": "Toggle Discard",
+      "sync_schedule": "Sync Schedule"
+    },
     "device": {
       "model": "Model",
       "name": "Device Name",
@@ -67,14 +72,6 @@
           "submit": "Delete",
           "submitting": "Deleting..."
         }
-      }
-    },
-
-    "sync": {
-      "title": "Syncing schedule",
-      "messages": {
-        "success": "Sync request sent",
-        "error": "Failed to send sync request"
       }
     },
 

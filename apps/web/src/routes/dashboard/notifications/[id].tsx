@@ -46,7 +46,13 @@ interface Failure {
   slot: string
   medicine: string
   quantity: number
-  isRequired: boolean
+}
+
+interface FailurePayload {
+  required_failures?: Failure[]
+  optional_failures?: Failure[]
+  taken_failures?: Failure[]
+  [key: string]: unknown
 }
 
 export default function NotificationDetailsPage({
@@ -61,11 +67,38 @@ export default function NotificationDetailsPage({
   const notification = data.data
   const levelMeta = LEVEL_METAS[notification.level]
 
-  const payload = notification.payload as {
-    required_failures?: Failure[]
-    optional_failures?: Failure[]
-  }
-  const { optional_failures = [], required_failures = [] } = payload
+  const {
+    optional_failures = [],
+    required_failures = [],
+    taken_failures = [],
+  } = (notification.payload ?? {}) as FailurePayload
+
+  const failureGroups = [
+    {
+      key: 'required',
+      title: 'Required failures',
+      items: required_failures,
+      icon: AlertCircleIcon,
+      iconClassName: 'text-destructive',
+      variant: 'destructive' as const,
+    },
+    {
+      key: 'optional',
+      title: 'Optional failures',
+      items: optional_failures,
+      icon: AlertTriangleIcon,
+      iconClassName: 'text-warning',
+      variant: 'warning' as const,
+    },
+    {
+      key: 'taken',
+      title: 'Not taken',
+      items: taken_failures,
+      icon: AlertCircleIcon,
+      iconClassName: 'text-destructive',
+      variant: 'destructive' as const,
+    },
+  ].filter((group) => group.items.length > 0)
 
   return (
     <>
@@ -91,62 +124,35 @@ export default function NotificationDetailsPage({
         </CardHeader>
 
         <ItemGroup className='px-4'>
-          {required_failures.length > 0 && (
-            <>
-              <div className='flex items-center justify-between gap-2'>
-                <AlertCircleIcon className='size-4 text-destructive' />
-                <Typography as='span' className='flex-1 text-sm font-medium'>
-                  Required failures
-                </Typography>
-                <Badge variant='destructive'>{required_failures.length}</Badge>
+          {failureGroups.map(
+            ({ key, title, items, icon: Icon, iconClassName, variant }) => (
+              <div key={key} className='contents'>
+                <div className='flex items-center justify-between gap-2'>
+                  <Icon className={`size-4 ${iconClassName}`} />
+                  <Typography as='span' className='flex-1 text-sm font-medium'>
+                    {title}
+                  </Typography>
+                  <Badge variant={variant}>{items.length}</Badge>
+                </div>
+
+                {items.map((f, i) => (
+                  <Item
+                    key={`${f.slot}-${i}`}
+                    variant='outline'
+                    size='sm'
+                    className={i === 0 ? '-mt-2' : ''}
+                  >
+                    <ItemContent>
+                      <ItemTitle>{f.medicine}</ItemTitle>
+                      <ItemDescription>Slot {f.slot}</ItemDescription>
+                    </ItemContent>
+                    <ItemActions>
+                      <Badge variant='outline'>×{f.quantity}</Badge>
+                    </ItemActions>
+                  </Item>
+                ))}
               </div>
-
-              {required_failures.map((f, i) => (
-                <Item
-                  key={f.slot}
-                  variant='outline'
-                  size='sm'
-                  className={i === 0 ? '-mt-2' : ''}
-                >
-                  <ItemContent>
-                    <ItemTitle>{f.medicine}</ItemTitle>
-                    <ItemDescription>Slot {f.slot}</ItemDescription>
-                  </ItemContent>
-                  <ItemActions>
-                    <Badge variant='outline'>×{f.quantity}</Badge>
-                  </ItemActions>
-                </Item>
-              ))}
-            </>
-          )}
-
-          {optional_failures.length > 0 && (
-            <>
-              <div className='flex items-center justify-between gap-2'>
-                <AlertTriangleIcon className='size-4 text-warning' />
-                <Typography as='span' className='flex-1 text-sm font-medium'>
-                  Optional failures
-                </Typography>
-                <Badge variant='secondary'>{optional_failures.length}</Badge>
-              </div>
-
-              {optional_failures.map((f, i) => (
-                <Item
-                  key={f.slot}
-                  variant='outline'
-                  size='sm'
-                  className={i === 0 ? '-mt-2' : ''}
-                >
-                  <ItemContent>
-                    <ItemTitle>{f.medicine}</ItemTitle>
-                    <ItemDescription>Slot {f.slot}</ItemDescription>
-                  </ItemContent>
-                  <ItemActions>
-                    <Badge variant='outline'>×{f.quantity}</Badge>
-                  </ItemActions>
-                </Item>
-              ))}
-            </>
+            )
           )}
         </ItemGroup>
 

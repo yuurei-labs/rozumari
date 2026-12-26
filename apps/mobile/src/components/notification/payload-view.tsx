@@ -3,20 +3,21 @@ import { Typography } from '@rozumari/ui/components/typography'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
-interface DropFailureItem {
+interface Failure {
   slot: string
   medicine: string
   quantity: number
 }
 
-interface DropPayload {
-  required_failures?: DropFailureItem[]
-  optional_failures?: DropFailureItem[]
+interface FailurePayload {
+  required_failures?: Failure[]
+  optional_failures?: Failure[]
+  taken_failures?: Failure[]
   [key: string]: unknown
 }
 
 const FailureList: React.FC<{
-  items: DropFailureItem[]
+  items: Failure[]
   title: string
   variant: 'destructive' | 'warning'
 }> = ({ title, items, variant }) => {
@@ -60,28 +61,45 @@ const FailureList: React.FC<{
 export function PayloadView(props: { payload: Record<string, unknown> }) {
   const { t } = useTranslation('notification')
 
-  const { required_failures = [], optional_failures = [] } =
-    props.payload as DropPayload
-  if (required_failures.length === 0 && optional_failures.length === 0)
-    return null
+  const {
+    required_failures = [],
+    optional_failures = [],
+    taken_failures = [],
+  } = (props.payload ?? {}) as FailurePayload
+
+  const failureGroups = [
+    {
+      key: 'required',
+      title: t('required'),
+      items: required_failures,
+      variant: 'destructive' as const,
+    },
+    {
+      key: 'optional',
+      title: t('optional'),
+      items: optional_failures,
+      variant: 'warning' as const,
+    },
+    {
+      key: 'taken',
+      title: t('taken'),
+      items: taken_failures,
+      variant: 'destructive' as const,
+    },
+  ].filter((group) => group.items.length > 0)
+
+  if (failureGroups.length === 0) return null
 
   return (
     <View className='gap-4'>
-      {required_failures.length > 0 && (
+      {failureGroups.map((group) => (
         <FailureList
-          items={required_failures}
-          title={t('required')}
-          variant='destructive'
+          key={group.key}
+          items={group.items}
+          title={group.title}
+          variant={group.variant}
         />
-      )}
-
-      {optional_failures.length > 0 && (
-        <FailureList
-          items={optional_failures}
-          title={t('optional')}
-          variant='warning'
-        />
-      )}
+      ))}
     </View>
   )
 }

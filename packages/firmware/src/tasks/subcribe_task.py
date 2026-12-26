@@ -9,6 +9,7 @@ from lib.logger import Logger
 from lib.picozero import pico_led
 from lib.singleton import Singleton
 from modules.st7735 import ST7735
+from modules.steppers import Steppers
 from services.drop import Drop
 from services.sync_schedule import SyncSchedule
 from tasks.display_task import DisplayTask
@@ -17,18 +18,20 @@ from tasks.display_task import DisplayTask
 class SubcribeTask(Singleton):
     MESSAGES = {  # noqa: RUF012
         "led": "dialog_action_led",
+        "toggle_box": "dialog_action_toggle_box",
+        "toggle_discard": "dialog_action_toggle_discard",
         "sync_info": "dialog_action_sync_info",
         "sync_schedule": "dialog_action_sync_schedule",
         "drop": "dialog_action_drop",
     }
 
     def __init__(self) -> None:
-        """Initialize the subscription task."""
         super().__init__()
 
         self._logger = Logger("Subcribe")
         self._config = Config()
         self._display = DisplayTask()
+        self._steppers = Steppers()
 
         self._ws: AsyncWebsocketClient | None = None
         self._connected_once = False
@@ -46,7 +49,7 @@ class SubcribeTask(Singleton):
 
     async def execute(self) -> None:
         self._logger.info("Subcribe processor task started after 3 seconds.")
-        await asyncio.sleep(3)
+        await asyncio.sleep(1)
 
         while True:
             client = None
@@ -165,12 +168,37 @@ class SubcribeTask(Singleton):
                 return
 
             self._show_info_dialog(_t(self.MESSAGES[action]), action != "drop")
+            await self._emit({"type": "info", "content": _t(self.MESSAGES[action])})
 
             if action == "led":
                 value = int(command.get("payload", "0"))
                 pico_led.value = value
 
                 msg = _t("dialog_led_on" if value else "dialog_led_off")
+                self._show_result_dialog(True, msg)
+                await self._emit({"type": "success", "content": msg})
+
+            if action == "toggle_box":
+                is_open = self._steppers.get_angle("drawer") >= 60
+                if is_open:
+                    self._steppers.close("drawer")
+                else:
+                    self._steppers.open("drawer")
+
+                msg = _t("dialog_box_close" if is_open else "dialog_box_open")
+                self._show_result_dialog(True, msg)
+                await self._emit({"type": "success", "content": msg})
+
+            if action == "toggle_discard":
+                is_open = self._steppers.get_angle("discard") >= 300
+                print(self._steppers.get_angle("discard"))
+
+                if is_open:
+                    self._steppers.close("discard")
+                else:
+                    self._steppers.open("discard")
+
+                msg = _t("dialog_discard_close" if is_open else "dialog_discard_open")
                 self._show_result_dialog(True, msg)
                 await self._emit({"type": "success", "content": msg})
 
@@ -300,7 +328,7 @@ class SubcribeTask(Singleton):
 
         if client is not None:
             try:
-                await client.send(json.dumps(payload))
+                await client.send(json.dumps({"action": "message", "payload": payload}))
                 return
             except Exception as e:
                 self._logger.error(f"Emit failed: {e}")
@@ -375,7 +403,7 @@ class SubcribeTask(Singleton):
     async def _heartbeat(self, client: AsyncWebsocketClient) -> None:
         try:
             while await client.open() and not self._http_in_progress:
-                await asyncio.sleep(30)
+                await asyncio.sleep(15)
 
                 if not await client.open() or self._http_in_progress:
                     break
@@ -383,7 +411,7 @@ class SubcribeTask(Singleton):
                 try:
                     await client.ping()
                     if not await client.wait_pong(5):
-                        raise TimeoutError("WebSocket Pong timeout")
+                        raise Exception("WebSocket Pong timeout")
 
                 except Exception as e:
                     self._logger.error(f"WebSocket ping failed: {e}")

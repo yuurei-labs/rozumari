@@ -426,13 +426,14 @@ class AsyncWebsocketClient:
         await self.write_frame(OP_PING, data)
 
     async def wait_pong(self, timeout=5):
-        elapsed = 0
+        timeout_ms = int(timeout * 1000)
+        elapsed_ms = 0
 
         while self._open and not self._pong_received:
-            if elapsed >= timeout:
+            if elapsed_ms >= timeout_ms:
                 return False
 
             await asyncio.sleep_ms(100)
-            elapsed += 100
+            elapsed_ms += 100
 
         return self._pong_received

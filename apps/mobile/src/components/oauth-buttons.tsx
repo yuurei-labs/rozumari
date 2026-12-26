@@ -16,7 +16,7 @@ import { useTranslation } from 'react-i18next'
 import { useRuntime } from '@/hooks/use-runtime'
 import { SUPPORTED_PROVIDERS } from '@/lib/constants'
 import { setTokens } from '@/lib/secure-store'
-import { getBaseUrl } from '@/lib/utils'
+import { getApiUrl } from '@/lib/utils'
 
 WebBrowser.maybeCompleteAuthSession()
 
@@ -36,7 +36,7 @@ export function OAuthButton({
   const handleLogin = async () => {
     try {
       const redirectUri = Linking.createURL('login/oauth/callback')
-      const authUrl = `${getBaseUrl()}/api/auth/${provider.id}?redirect_uri=${encodeURIComponent(redirectUri)}`
+      const authUrl = `${getApiUrl()}/api/auth/${provider.id}?redirect_uri=${encodeURIComponent(redirectUri)}`
 
       const result = await WebBrowser.openAuthSessionAsync(authUrl, redirectUri)
 

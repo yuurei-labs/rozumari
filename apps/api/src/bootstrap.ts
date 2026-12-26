@@ -78,6 +78,18 @@ Bun.serve<{ topic: string }>({
       ws.subscribe(topic)
     },
     message: (ws, message) => {
+      if (typeof message === 'string') {
+        try {
+          const data = JSON.parse(message) as { action?: string }
+          if (data.action === 'ping') {
+            ws.send(JSON.stringify({ action: 'pong' }))
+            return
+          }
+        } catch {
+          // noop
+        }
+      }
+
       const { topic } = ws.data
       ws.publish(topic, message)
     },

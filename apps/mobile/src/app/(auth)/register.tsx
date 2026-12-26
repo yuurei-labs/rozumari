@@ -13,6 +13,7 @@ import { Input } from '@rozumari/ui/components/input'
 import { toast } from '@rozumari/ui/components/toast'
 import { FormBuilder } from '@rozumari/ui/lib/form-builder'
 import { useRouter } from 'expo-router'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
@@ -32,11 +33,12 @@ const registerForm = FormBuilder.empty
   })
   .make()
 
-function RegisterFormChallenge() {
+function RegisterFormChallenge({ challengeKey }: { challengeKey: number }) {
   const set = registerForm.useSet()
 
   return (
     <TurnstileChallenge
+      key={challengeKey}
       setToken={(challengeToken) =>
         set((prev) => ({
           ...prev,
@@ -47,8 +49,13 @@ function RegisterFormChallenge() {
   )
 }
 
-function RegisterFormSubmit() {
+function RegisterFormSubmit({
+  resetChallenge,
+}: {
+  resetChallenge: () => void
+}) {
   const isPending = registerForm.useValue((s) => s.isPending)
+  const set = registerForm.useSet()
   const { t } = useTranslation('auth')
 
   const router = useRouter()
@@ -61,8 +68,14 @@ function RegisterFormSubmit() {
         toast.success(t('register.messages.success'))
         router.navigate('/(auth)/login')
       },
-      onError: (error) =>
-        toast.error(t('register.messages.failed'), error.message),
+      onError: (error) => {
+        set((prev) => ({
+          ...prev,
+          values: { ...prev.values, challengeToken: '' },
+        }))
+        resetChallenge()
+        toast.error(t('register.messages.failed'), error.message)
+      },
     }
   )
 
@@ -76,6 +89,7 @@ function RegisterFormSubmit() {
 export default function RegisterScreen() {
   const { t } = useTranslation('auth')
   const router = useRouter()
+  const [challengeResetKey, setChallengeResetKey] = useState(0)
 
   return (
     <registerForm.Provider
@@ -163,10 +177,12 @@ export default function RegisterScreen() {
             )}
           />
 
-          <RegisterFormChallenge />
+          <RegisterFormChallenge challengeKey={challengeResetKey} />
 
           <Field>
-            <RegisterFormSubmit />
+            <RegisterFormSubmit
+              resetChallenge={() => setChallengeResetKey((key) => key + 1)}
+            />
 
             <View className='flex flex-row items-center'>
               <FieldDescription>{t('register.login.prompt')}</FieldDescription>

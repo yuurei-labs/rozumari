@@ -16,6 +16,11 @@
     "title": "Chi tiết hộp thuốc",
     "loading": "Đang tải chi tiết hộp thuốc...",
     "compartment_list": "Danh sách ngăn ({{count}})",
+    "commands": {
+      "toggle_box": "Mở/đóng hộp",
+      "toggle_discard": "Mở/đóng cửa xả",
+      "sync_schedule": "Đồng bộ lịch"
+    },
     "device": {
       "model": "Mẫu",
       "name": "Tên thiết bị",
@@ -67,14 +72,6 @@
           "submit": "Xóa",
           "submitting": "Đang xóa..."
         }
-      }
-    },
-
-    "sync": {
-      "title": "Đồng bộ lịch",
-      "messages": {
-        "success": "Đã gửi yêu cầu đồng bộ lịch",
-        "error": "Không thể gửi yêu cầu đồng bộ"
       }
     },
 

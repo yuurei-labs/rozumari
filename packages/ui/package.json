@@ -1,6 +1,6 @@
 {
   "name": "@rozumari/ui",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "type": "module",
   "exports": {
@@ -29,13 +29,13 @@
     "typecheck": "bun check"
   },
   "dependencies": {
-    "@base-ui/react": "^1.10.0",
+    "@base-ui/react": "~1.9.0",
     "@rozumari/lib": "workspace:*",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "date-fns": "^4.4.0",
-    "lucide-react": "^1.94.0",
-    "lucide-react-native": "^1.94.0",
+    "lucide-react": "^1.96.0",
+    "lucide-react-native": "^1.96.0",
     "react-day-picker": "^10.0.3",
     "react-native": "catalog:react",
     "recharts": "3.11.3"

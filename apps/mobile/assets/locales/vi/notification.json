@@ -3,6 +3,7 @@
 
   "required": "Bắt buộc",
   "optional": "Tùy chọn",
+  "taken": "Chưa uống",
   "level": {
     "info": "Thông tin",
     "warning": "Cảnh báo",
