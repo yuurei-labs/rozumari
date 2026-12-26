@@ -12,7 +12,7 @@ interface Failure {
 interface FailurePayload {
   required_failures?: Failure[]
   optional_failures?: Failure[]
-  taken_failures?: Failure[]
+  taken_failures?: number
   [key: string]: unknown
 }
 
@@ -64,7 +64,7 @@ export function PayloadView(props: { payload: Record<string, unknown> }) {
   const {
     required_failures = [],
     optional_failures = [],
-    taken_failures = [],
+    taken_failures = 0,
   } = (props.payload ?? {}) as FailurePayload
 
   const failureGroups = [
@@ -80,15 +80,9 @@ export function PayloadView(props: { payload: Record<string, unknown> }) {
       items: optional_failures,
       variant: 'warning' as const,
     },
-    {
-      key: 'taken',
-      title: t('taken'),
-      items: taken_failures,
-      variant: 'destructive' as const,
-    },
   ].filter((group) => group.items.length > 0)
 
-  if (failureGroups.length === 0) return null
+  if (failureGroups.length === 0 && taken_failures <= 0) return null
 
   return (
     <View className='gap-4'>
@@ -100,6 +94,11 @@ export function PayloadView(props: { payload: Record<string, unknown> }) {
           variant={group.variant}
         />
       ))}
+      {taken_failures > 0 && (
+        <Typography className='text-xs font-bold text-destructive'>
+          {t('taken')} ({taken_failures})
+        </Typography>
+      )}
     </View>
   )
 }

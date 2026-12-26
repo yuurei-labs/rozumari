@@ -21,10 +21,11 @@ import { usePillBox } from '@/routes/dashboard/pill-boxes/_components/_context'
 
 interface DropItemConfig {
   slot: string
+  medicine: string
   quantity: number
 }
 
-export const DropPillButton: React.FC<{
+export const DropButton: React.FC<{
   id: DeviceId
   compartments: readonly CompartmentSchema[]
 }> = () => {
@@ -41,12 +42,13 @@ export const DropPillButton: React.FC<{
       if (next[compartment.position]) {
         // oxlint-disable-next-line typescript/no-dynamic-delete
         delete next[compartment.position]
-      } else {
+      } else
         next[compartment.position] = {
           slot: compartment.position,
+          medicine: compartment.medicine ?? 'unknown',
           quantity: 1,
         }
-      }
+
       return next
     })
   }

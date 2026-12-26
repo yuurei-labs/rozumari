@@ -191,7 +191,6 @@ class SubcribeTask(Singleton):
 
             if action == "toggle_discard":
                 is_open = self._steppers.get_angle("discard") >= 300
-                print(self._steppers.get_angle("discard"))
 
                 if is_open:
                     self._steppers.close("discard")
@@ -339,7 +338,7 @@ class SubcribeTask(Singleton):
         while self._pending_emits and self._ws is not None:
             payload = self._pending_emits[0]
             try:
-                await self._ws.send(json.dumps(payload))
+                await self._emit(payload)
                 self._pending_emits.pop(0)
             except Exception as e:
                 self._logger.error(f"Flush emit failed: {e}")
