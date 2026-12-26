@@ -185,9 +185,10 @@ class SubcribeTask(Singleton):
                 else:
                     self._steppers.open("drawer")
 
-                msg = _t("dialog_box_close" if is_open else "dialog_box_open")
-                self._show_result_dialog(True, msg)
-                await self._emit({"type": "success", "content": msg})
+                dialog_msg = _t("dialog_box_close" if is_open else "dialog_box_open")
+                emit_msg = _t("emit_box_close" if is_open else "emit_box_open")
+                self._show_result_dialog(True, dialog_msg)
+                await self._emit({"type": "success", "content": emit_msg})
 
             if action == "toggle_discard":
                 is_open = self._steppers.get_angle("discard") >= 300
@@ -197,9 +198,14 @@ class SubcribeTask(Singleton):
                 else:
                     self._steppers.open("discard")
 
-                msg = _t("dialog_discard_close" if is_open else "dialog_discard_open")
-                self._show_result_dialog(True, msg)
-                await self._emit({"type": "success", "content": msg})
+                dialog_msg = _t(
+                    "dialog_discard_close" if is_open else "dialog_discard_open"
+                )
+                emit_msg = _t(
+                    "emit_discard_close" if is_open else "emit_discard_open"
+                )
+                self._show_result_dialog(True, dialog_msg)
+                await self._emit({"type": "success", "content": emit_msg})
 
             elif action == "sync_info":
                 await self._emit(
