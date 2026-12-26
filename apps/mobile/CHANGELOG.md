@@ -1,3 +1,9 @@
+## @rozumari/mobile@0.3.5
+
+### Patch Changes
+
+- improve i18n
+
 ## @rozumari/mobile@0.3.4
 
 ### Bug Fixes

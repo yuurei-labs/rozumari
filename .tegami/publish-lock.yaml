@@ -1,48 +1,48 @@
 core:changelogs:
-  - content: "---\npackages:\n  npm:@rozumari/mobile:\n    type: patch\n  npm:@rozumari/web:\n    type: patch\n  npm:@rozumari/firmware:\n    type: patch\n---\n\n## Bug Fixes\n\n- Open the discard gate after a failed drop, report the number of untaken pills, and preserve the standard message envelope when queued WebSocket emits are flushed.\n- Show the untaken pill count in notification details and update the manual drop button to include medicine details in its payload.\n- Show the untaken pill count in notification payloads.\n"
-    filename: 2026-12-26-my40k8jw.md
+  - content: "---\npackages:\n  npm:@rozumari/web:\n    type: patch\n  npm:@rozumari/firmware:\n    type: patch\n  npm:@rozumari/mobile:\n    type: patch\n---\n\n## Patch Changes\n\n- improve i18n\n"
+    filename: 2026-12-26-my44in0c.md
     v: 0.0.0
 core:packages:
   - id: npm:rozumari
     updated: false
+  - id: npm:@rozumari/oxlint
+    updated: false
   - id: npm:@rozumari/github
     updated: false
-  - id: npm:@rozumari/tsconfig
+  - id: npm:@rozumari/ui
     updated: false
   - id: npm:@rozumari/api
     updated: false
   - changelogIds:
-      - 2026-12-26-my40k8jw.md
+      - 2026-12-26-my44in0c.md
     id: npm:@rozumari/mobile
     updated: true
-  - changelogIds:
-      - 2026-12-26-my40k8jw.md
-    id: npm:@rozumari/web
-    updated: true
-  - changelogIds:
-      - 2026-12-26-my40k8jw.md
-    id: npm:@rozumari/firmware
-    updated: true
-  - id: npm:@rozumari/ui
-    updated: false
-  - id: npm:@rozumari/lib
-    updated: false
   - id: npm:@rozumari/eda
     updated: false
-  - id: npm:@rozumari/contract
+  - id: npm:@rozumari/tsconfig
     updated: false
-  - id: npm:@rozumari/oxlint
+  - changelogIds:
+      - 2026-12-26-my44in0c.md
+    id: npm:@rozumari/web
+    updated: true
+  - id: npm:@rozumari/lib
+    updated: false
+  - changelogIds:
+      - 2026-12-26-my44in0c.md
+    id: npm:@rozumari/firmware
+    updated: true
+  - id: npm:@rozumari/contract
     updated: false
 npm:packages:
   - id: npm:rozumari
+  - id: npm:@rozumari/oxlint
   - id: npm:@rozumari/github
-  - id: npm:@rozumari/tsconfig
+  - id: npm:@rozumari/ui
   - id: npm:@rozumari/api
   - id: npm:@rozumari/mobile
-  - id: npm:@rozumari/web
-  - id: npm:@rozumari/firmware
-  - id: npm:@rozumari/ui
-  - id: npm:@rozumari/lib
   - id: npm:@rozumari/eda
+  - id: npm:@rozumari/tsconfig
+  - id: npm:@rozumari/web
+  - id: npm:@rozumari/lib
+  - id: npm:@rozumari/firmware
   - id: npm:@rozumari/contract
-  - id: npm:@rozumari/oxlint

@@ -1,3 +1,9 @@
+## @rozumari/web@0.3.4
+
+### Patch Changes
+
+- improve i18n
+
 ## @rozumari/web@0.3.3
 
 ### Bug Fixes
