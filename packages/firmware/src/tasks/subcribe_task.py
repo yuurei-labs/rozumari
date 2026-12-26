@@ -168,7 +168,11 @@ class SubcribeTask(Singleton):
                 return
 
             self._show_info_dialog(_t(self.MESSAGES[action]), action != "drop")
-            await self._emit({"type": "info", "content": _t(self.MESSAGES[action])})
+            emit_key = {
+                "toggle_box": "emit_toggle_box_received",
+                "toggle_discard": "emit_toggle_discard_received",
+            }.get(action, self.MESSAGES[action])
+            await self._emit({"type": "info", "content": _t(emit_key)})
 
             if action == "led":
                 value = int(command.get("payload", "0"))
@@ -179,6 +183,12 @@ class SubcribeTask(Singleton):
                 await self._emit({"type": "success", "content": msg})
 
             if action == "toggle_box":
+                await self._emit(
+                    {
+                        "type": "info",
+                        "content": _t("emit_toggle_box_received"),
+                    }
+                )
                 is_open = self._steppers.get_angle("drawer") >= 60
                 if is_open:
                     self._steppers.close("drawer")
@@ -191,8 +201,13 @@ class SubcribeTask(Singleton):
                 await self._emit({"type": "success", "content": emit_msg})
 
             if action == "toggle_discard":
+                await self._emit(
+                    {
+                        "type": "info",
+                        "content": _t("emit_toggle_discard_received"),
+                    }
+                )
                 is_open = self._steppers.get_angle("discard") >= 300
-
                 if is_open:
                     self._steppers.close("discard")
                 else:
@@ -201,9 +216,7 @@ class SubcribeTask(Singleton):
                 dialog_msg = _t(
                     "dialog_discard_close" if is_open else "dialog_discard_open"
                 )
-                emit_msg = _t(
-                    "emit_discard_close" if is_open else "emit_discard_open"
-                )
+                emit_msg = _t("emit_discard_close" if is_open else "emit_discard_open")
                 self._show_result_dialog(True, dialog_msg)
                 await self._emit({"type": "success", "content": emit_msg})
 
