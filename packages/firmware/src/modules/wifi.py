@@ -4,23 +4,20 @@ from time import sleep_ms, ticks_diff, ticks_ms
 from network import WLAN, hostname
 
 from lib.config import Config
+from lib.i18n import translate as _t
 from lib.logger import Logger
 from lib.singleton import Singleton
+from tasks.display_task import DisplayTask
 
 
 class WiFi(Singleton):
     def __init__(self, name: str, mode: int = WLAN.IF_STA) -> None:
-        """Initialize the Wi-Fi manager.
-
-        Args:
-            name: Device hostname.
-            mode: WLAN operating mode. Defaults to station mode.
-        """
         hostname(name)
 
         self._wlan = WLAN(mode)
         self._config = Config().wifi
         self._logger = Logger("WiFi")
+        self._display_task = DisplayTask()
 
     async def connect(
         self,
@@ -30,20 +27,6 @@ class WiFi(Singleton):
         timeout: int = 20,
         retries: int = 5,
     ) -> bool:
-        """Connect to a Wi-Fi network with timeout and retry handling.
-
-        Attempts to establish a connection until successful or the retry limit
-        is reached.
-
-        Args:
-            ssid: Wi-Fi network name.
-            password: Wi-Fi network password.
-            timeout: Maximum connection time per attempt in seconds.
-            retries: Maximum number of connection attempts.
-
-        Returns:
-            True if the connection succeeds, otherwise False.
-        """
         while retries > 0 and not self._wlan.isconnected():
             self.disconnect()
             self._wlan.active(True)
@@ -67,13 +50,40 @@ class WiFi(Singleton):
         return False
 
     def disconnect(self) -> None:
-        """Disconnect from the current Wi-Fi network and deactivate the interface."""
         if self._wlan.isconnected():
             self._wlan.disconnect()
             sleep_ms(500)
         if self._wlan.active():
             self._wlan.active(False)
             sleep_ms(500)
+
+    async def monitor(self):
+        while True:
+            if not self._wlan.isconnected():
+                level = 0
+                self._display_task._lcd.text(
+                    pos=(0, 120),
+                    text=_t("lcd_wifi_lost"),
+                    color=self._display_task._lcd.WHITE,
+                    center=True,
+                )
+
+            else:
+                rssi = self._wlan.status("rssi")
+                level = (
+                    4
+                    if rssi >= -50
+                    else 3
+                    if rssi >= -60
+                    else 2
+                    if rssi >= -70
+                    else 1
+                    if rssi >= -80
+                    else 0
+                )
+
+            self._display_task.render_wifi(level)
+            await asyncio.sleep(2)
 
     @property
     def is_connected(self) -> bool:

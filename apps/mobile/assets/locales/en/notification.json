@@ -3,6 +3,7 @@
 
   "required": "Required",
   "optional": "Optional",
+  "taken": "Not taken",
   "level": {
     "info": "Information",
     "warning": "Warning",

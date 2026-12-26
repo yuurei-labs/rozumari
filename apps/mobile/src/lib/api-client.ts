@@ -9,7 +9,7 @@ import * as HttpClient from 'effect/http/HttpClient'
 import * as HttpClientRequest from 'effect/http/HttpClientRequest'
 
 import { getTokens, setTokens } from '@/lib/secure-store'
-import { getBaseUrl } from '@/lib/utils'
+import { getApiUrl } from '@/lib/utils'
 
 export class ApiClient extends Context.Service<
   ApiClient,
@@ -20,7 +20,7 @@ export class ApiClient extends Context.Service<
       client.pipe(
         HttpClient.mapRequest(
           Function.flow(
-            HttpClientRequest.prependUrl(getBaseUrl()),
+            HttpClientRequest.prependUrl(getApiUrl()),
             HttpClientRequest.setHeader('x-requested-with', 'mobile'),
             HttpClientRequest.acceptJson
           )
@@ -33,7 +33,7 @@ export class ApiClient extends Context.Service<
               const { refreshToken } = yield* Effect.promise(getTokens)
 
               const res = yield* Effect.promise((signal) =>
-                fetch(`${getBaseUrl()}/api/auth/refresh`, {
+                fetch(`${getApiUrl()}/api/auth/refresh`, {
                   headers: { Authorization: `Bearer ${refreshToken}` },
                   method: 'POST',
                   signal,

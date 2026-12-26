@@ -17,6 +17,7 @@ _TRANSLATIONS = {
         "lcd_reconnecting_ws": "Reconnecting...",
         "lcd_ws_failed": "Connection failed",
         "lcd_ws_lost": "Connection lost",
+        "lcd_wifi_lost": "WiFi connection lost",
         # Status
         "status_pending": "pending",
         "status_processing": "processing",
@@ -57,19 +58,25 @@ _TRANSLATIONS = {
         "dialog_error": "ERROR",
         "dialog_schedule": "Schedule",
         "dialog_drop": "Preparing to drop",
+        "dialog_invalid_device_info": "Invalid device info",
         "dialog_action_led": "Updating LED",
+        "dialog_action_toggle_box": "Toggling box",
+        "dialog_action_toggle_discard": "Toggling discard",
         "dialog_action_sync_info": "Syncing device info",
         "dialog_action_sync_schedule": "Syncing schedule",
         "dialog_action_drop": "Preparing to drop",
-        "dialog_invalid_device_info": "Invalid device info",
+        "dialog_led_on": "LED on",
+        "dialog_led_off": "LED off",
+        "dialog_box_open": "Box opened",
+        "dialog_box_close": "Box closed",
+        "dialog_discard_open": "Discard opened",
+        "dialog_discard_close": "Discard closed",
         "dialog_sync_info_success": "Sync info success",
         "dialog_sync_success": "Sync success",
         "dialog_sync_failed": "Sync failed",
         "dialog_drop_success": "Drop success",
         "dialog_drop_failed": "Drop failed",
         "dialog_operation_failed": "Operation failed",
-        "dialog_led_on": "LED ON",
-        "dialog_led_off": "LED OFF",
     },
     "vi": {
         # LCD
@@ -87,6 +94,7 @@ _TRANSLATIONS = {
         "lcd_reconnecting_ws": "Dang ket noi lai...",
         "lcd_ws_failed": "Ket noi that bai",
         "lcd_ws_lost": "Mat ket noi",
+        "lcd_wifi_lost": "Mat ket noi WiFi",
         # Status
         "status_pending": "cho",
         "status_processing": "dang chay",
@@ -127,34 +135,30 @@ _TRANSLATIONS = {
         "dialog_error": "THAT BAI",
         "dialog_schedule": "Lich phat thuoc",
         "dialog_drop": "Dang phat thuoc",
+        "dialog_invalid_device_info": "Thong tin thiet bi khong hop le",
         "dialog_action_led": "Dang cap nhat LED",
+        "dialog_action_toggle_box": "Dang bat/tat hop",
+        "dialog_action_toggle_discard": "Dang bat/tat cua xa",
         "dialog_action_sync_info": "Dang dong bo thong tin",
         "dialog_action_sync_schedule": "Dang dong bo lich",
         "dialog_action_drop": "Dang phat thuoc",
-        "dialog_invalid_device_info": "Thong tin thiet bi khong hop le",
+        "dialog_led_on": "LED da bat",
+        "dialog_led_off": "LED da tat",
+        "dialog_box_open": "Hop da mo",
+        "dialog_box_close": "Hop da dong",
+        "dialog_discard_open": "Cua xa da mo",
+        "dialog_discard_close": "Cua xa da dong",
         "dialog_sync_info_success": "Dong bo thong tin thanh cong",
         "dialog_sync_success": "Dong bo lich thanh cong",
         "dialog_sync_failed": "Dong bo lich that bai",
         "dialog_drop_success": "Phat thuoc thanh cong",
         "dialog_drop_failed": "Phat thuoc that bai",
         "dialog_operation_failed": "Thao tac that bai",
-        "dialog_led_on": "LED DA BAT",
-        "dialog_led_off": "LED DA TAT",
     },
 }
 
 
 def translate(key: str, **values) -> str:
-    """Translate a message using the configured language.
-
-    Args:
-        key: Translation key.
-        **values: Optional values used to format the translated message.
-
-    Returns:
-        Translated and formatted message. Falls back to English if the
-        configured language or translation key is unavailable.
-    """
     language = Config().general.get("language", "en")
     translations = _TRANSLATIONS.get(language, _TRANSLATIONS["en"])
     message = translations.get(key, _TRANSLATIONS["en"].get(key, key))

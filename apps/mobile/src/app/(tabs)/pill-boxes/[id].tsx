@@ -7,10 +7,10 @@ import { FlatList, View } from 'react-native'
 
 import { RefreshControl } from '@/components/native'
 import { PillBoxProvider, usePillBox } from '@/components/pill-boxes/_context'
+import { CommandButtons } from '@/components/pill-boxes/command-buttons'
 import { CompartmentCard } from '@/components/pill-boxes/compartment-card'
 import { DropButton } from '@/components/pill-boxes/drop-button'
 import { PillBoxDetailsHeader } from '@/components/pill-boxes/header'
-import { SyncButton } from '@/components/pill-boxes/sync-button'
 
 export default function TabsPillBoxesDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: DeviceId }>()
@@ -49,14 +49,14 @@ function TabsPillBoxesDetailsScreenContent() {
         <>
           <PillBoxDetailsHeader />
 
+          <CommandButtons />
+
           <View className='flex-row items-center gap-2 pt-4'>
             <Typography className='flex-1 font-semibold'>
               {t('details.compartment_list', {
                 count: device.compartments.length,
               })}
             </Typography>
-
-            <SyncButton />
 
             <DropButton />
           </View>

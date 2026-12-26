@@ -1,3 +1,10 @@
+## @rozumari/ui@0.3.1
+
+### Bug Fixes
+
+- Fix application crashes caused by incompatible Base UI platform detection.
+- Pin @base-ui/react to ~1.9.0 to resolve a toLowerCase runtime error introduced in 1.10.0.
+
 ## @rozumari/ui@0.3.0
 
 ### Rozumari 0.3.0

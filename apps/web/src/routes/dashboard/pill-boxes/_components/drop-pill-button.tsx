@@ -88,7 +88,7 @@ export const DropPillButton: React.FC<{
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger
         render={
-          <Button variant='link' className='hidden sm:flex'>
+          <Button variant='outline'>
             <PillIcon data-icon='inline-start' className='mr-2' /> Drop a pill
           </Button>
         }

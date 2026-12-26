@@ -97,6 +97,7 @@ class Main(Singleton):
             asyncio.create_task(self._schedule_task.execute()),
             asyncio.create_task(self._subcribe_task.execute()),
             asyncio.create_task(self._sync_task.execute()),
+            asyncio.create_task(self._wifi.monitor()),
         )
         try:
             await asyncio.gather(*bg_tasks)

@@ -7,7 +7,7 @@ import { useQuery } from '@tanstack/react-query'
 import * as React from 'react'
 
 import { useRuntime } from '@/hooks/use-runtime'
-import { getBaseUrl } from '@/lib/utils'
+import { getApiUrl } from '@/lib/utils'
 
 type PillBoxContextValue = {
   ws: WebSocket | null
@@ -44,6 +44,7 @@ function PillBoxProvider({
   children,
 }: Readonly<{ id: DeviceId; children: React.ReactNode }>) {
   const { api } = useRuntime()
+
   const { data, isLoading, refetch, isRefetching } = useQuery({
     ...api.device.show.queryOptions({ params: { id } }),
     select: (res) => ({ device: res.data, timestamp: res.timestamp }),
@@ -57,37 +58,90 @@ function PillBoxProvider({
 
     let socket: WebSocket | null = null
     let reconnectTimer: ReturnType<typeof setTimeout> | undefined
+    let pingInterval: ReturnType<typeof setInterval> | undefined
+    let pongTimeout: ReturnType<typeof setTimeout> | undefined
+
     let retryDelay = 1000
     let disposed = false
+
+    const clearHeartbeat = () => {
+      clearInterval(pingInterval)
+      clearTimeout(pongTimeout)
+
+      pingInterval = undefined
+      pongTimeout = undefined
+    }
 
     const connect = () => {
       if (disposed) return
 
       socket = new WebSocket(
-        `${getBaseUrl().replace('http', 'ws')}/ws?topic=${id}`
+        `${getApiUrl().replace('http', 'ws')}/ws?topic=${id}`
       )
 
-      socket.addEventListener('open', () => {
+      const currentSocket = socket
+
+      currentSocket.addEventListener('open', () => {
+        if (disposed || socket !== currentSocket) return
+
         console.log('Subscribed to topic', id)
+
         retryDelay = 1000
         setWsConnected(true)
-        setWs(socket)
+        setWs(currentSocket)
+
+        clearHeartbeat()
+
+        pingInterval = setInterval(() => {
+          if (currentSocket.readyState !== WebSocket.OPEN) return
+
+          try {
+            currentSocket.send(JSON.stringify({ action: 'ping' }))
+
+            clearTimeout(pongTimeout)
+
+            pongTimeout = setTimeout(() => {
+              console.warn('WebSocket pong timeout. Reconnecting...')
+              currentSocket.close()
+            }, 5000)
+          } catch (error) {
+            console.error('WebSocket ping failed:', error)
+            currentSocket.close()
+          }
+        }, 15_000)
       })
 
-      socket.addEventListener('message', (event) => {
+      currentSocket.addEventListener('message', (event) => {
+        if (disposed || socket !== currentSocket) return
+
         try {
-          const message = JSON.parse(event.data) as {
-            type: 'info' | 'success' | 'error'
-            content: string
+          const _data = JSON.parse(event.data) as {
+            action: string
+            payload?: {
+              type: 'info' | 'success' | 'error'
+              content: string
+            }
           }
 
-          toast[message.type](message.content)
+          if (_data.action === 'pong') {
+            clearTimeout(pongTimeout)
+            pongTimeout = undefined
+            return
+          }
+
+          if (_data.action === 'message' && _data.payload) {
+            toast[_data.payload.type](_data.payload.content)
+          }
         } catch (error) {
           console.error('Invalid WebSocket message:', error)
         }
       })
 
-      socket.addEventListener('close', () => {
+      currentSocket.addEventListener('close', () => {
+        if (socket !== currentSocket) return
+
+        clearHeartbeat()
+
         setWsConnected(false)
         setWs(null)
 
@@ -99,20 +153,21 @@ function PillBoxProvider({
         retryDelay = Math.min(retryDelay * 2, 30_000)
       })
 
-      socket.addEventListener('error', (error) => {
+      currentSocket.addEventListener('error', (error) => {
         console.error('WebSocket error:', error)
-        // Browser/RN WebSocket thường sẽ phát close sau error.
       })
     }
 
     connect()
 
-    // oxlint-disable-next-line react/set-state-in-effect
-    setWs(socket)
     return () => {
       disposed = true
+
       clearTimeout(reconnectTimer)
+      clearHeartbeat()
+
       socket?.close()
+
       setWs(null)
       setWsConnected(false)
     }

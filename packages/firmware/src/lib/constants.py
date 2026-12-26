@@ -17,7 +17,7 @@ SERVO11 = const(3)
 
 # Steppers
 STEPPER_DRAWER = (const(7), const(6), const(5), const(4))
-STEPPER_DISCARD = (const(19), const(18), const(17), const(16))
+STEPPER_DISCARD = (const(16), const(17), const(18), const(19))
 
 # LCD
 LCD_SCK = const(10)
