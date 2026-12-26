@@ -1,64 +1,64 @@
 {
-  "title": "Lịch trình",
+  "title": "Lịch uống thuốc",
 
   "index": {
-    "title": "Lịch trình",
+    "title": "Lịch uống thuốc",
     "statuses": {
       "completed": "Đã hoàn thành",
       "pending": "Đang chờ",
-      "missed": "Bỏ lỡ"
+      "missed": "Đã bỏ lỡ"
     },
-    "no_schedules": "Không tìm thấy lịch trình nào. Vui lòng thêm lịch trình để xem tại đây.",
+    "no_schedules": "Chưa có lịch uống thuốc nào. Hãy tạo lịch để bắt đầu.",
     "label": "Hôm nay {{date}}",
     "item": "Ngăn {{slot}} - {{quantity}} viên"
   },
 
   "create": {
-    "title": "Tạo lịch trình",
+    "title": "Tạo lịch",
     "fields": {
       "device": {
         "label": "Thiết bị",
         "placeholder": "Chọn thiết bị"
       },
-      "period": "Chu kỳ",
+      "period": "Khoảng thời gian",
       "time": {
         "label": "Thời gian",
         "placeholder": "Chọn thời gian",
-        "description": "Chọn thời gian cho lịch trình"
+        "description": "Chọn thời điểm phát thuốc theo lịch."
       },
       "repeat_on": {
         "label": "Lặp lại vào",
-        "description": "Chọn các ngày trong tuần để lặp lại lịch trình"
+        "description": "Chọn các ngày trong tuần để lặp lại lịch."
       }
     },
     "actions": {
       "submitting": "Đang tạo..."
     },
     "messages": {
-      "success": "Tạo lịch thành công",
-      "error": "Tạo lịch thất bại"
+      "success": "Đã tạo lịch thành công.",
+      "error": "Không thể tạo lịch. Vui lòng thử lại."
     }
   },
 
   "detail": {
-    "title": "Chi tiết lịch trình",
+    "title": "Chi tiết lịch",
     "sections": {
       "schedule_information": "Thông tin lịch",
-      "medication_items": "Các mục thuốc"
+      "medication_items": "Thuốc trong lịch"
     }
   },
 
   "edit": {
-    "title": "Chỉnh sửa lịch trình",
+    "title": "Chỉnh sửa lịch",
     "messages": {
-      "success": "Cập nhật lịch trình thành công",
-      "error": "Cập nhật lịch trình thất bại"
+      "success": "Đã cập nhật lịch thành công.",
+      "error": "Không thể cập nhật lịch. Vui lòng thử lại."
     }
   },
 
   "items": {
-    "title": "Các mục",
-    "description": "Thêm các ngăn và số lượng để phân phối cho lịch trình này.",
+    "title": "Thuốc cần phát",
+    "description": "Chọn ngăn thuốc và số viên cần phát theo lịch này.",
     "select_slot": "Chọn ngăn",
     "select_compartment": "Chọn ngăn",
     "required": "Bắt buộc",
@@ -67,7 +67,7 @@
 
   "sync": {
     "title": "Đồng bộ lịch",
-    "description": "Chọn thiết bị bạn muốn đồng bộ lịch trình của mình. Điều này sẽ ghi đè bất kỳ lịch trình hiện có nào trên thiết bị.",
+    "description": "Chọn thiết bị cần đồng bộ lịch. Lịch hiện có trên thiết bị sẽ bị thay thế.",
     "select_device": "Chọn thiết bị",
     "actions": {
       "syncing": "Đang đồng bộ..."

@@ -66,12 +66,7 @@ export const DropButton: React.FC = () => {
     const payload = Object.values(selectedItems)
     if (payload.length === 0 || ws?.readyState !== WebSocket.OPEN) return
 
-    ws.send(
-      JSON.stringify({
-        action: 'drop',
-        payload,
-      })
-    )
+    ws.send(JSON.stringify({ action: 'drop', payload }))
 
     setSelectedItems({})
     setIsOpen(false)
@@ -84,6 +79,7 @@ export const DropButton: React.FC = () => {
   return (
     <BottomSheet open={isOpen} onOpenChange={setIsOpen}>
       <BottomSheetTrigger size='sm' variant='outline'>
+        <Icon name='Pill' data-icon='inline-start' />
         {t('pill-box:details.drop.button')}
       </BottomSheetTrigger>
 

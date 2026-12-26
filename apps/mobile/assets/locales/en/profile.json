@@ -8,6 +8,7 @@
     "accounts": {
       "title": "Linked Accounts",
       "not_connected": "Not connected",
+      "id_label": "ID: {{id}}",
       "connect": "Connect",
       "disconnect": "Disconnect",
       "cancel": "Cancel",
@@ -84,7 +85,7 @@
       }
     },
     "sync": {
-      "title": "Sync Time Configuration",
+      "title": "Daily Time Sync",
       "messages": {
         "success": "Time synchronized successfully.",
         "failed": "Failed to synchronize time. Please try again."

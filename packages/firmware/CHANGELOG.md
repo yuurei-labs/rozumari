@@ -1,3 +1,9 @@
+## @rozumari/firmware@0.3.3
+
+### Patch Changes
+
+- improve i18n
+
 ## @rozumari/firmware@0.3.2
 
 ### Bug Fixes

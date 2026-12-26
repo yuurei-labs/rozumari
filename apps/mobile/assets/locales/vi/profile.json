@@ -3,7 +3,7 @@
 
   "index": {
     "account": "Thông tin tài khoản",
-    "joined": "Tham gia vào",
+    "joined": "Ngày tham gia",
     "logout": "Đăng xuất",
     "accounts": {
       "title": "Tài khoản đã liên kết",
@@ -47,9 +47,9 @@
     "title": "Cấu hình thiết bị",
     "messages": {
       "success": "Kết nối thiết bị thành công.",
-      "failed": "Kết nối thiết bị thất bại. Vui lòng thử lại.",
-      "disconnected": "Ngắt kết nối thiết bị thành công.",
-      "send_failed": "Gửi cấu hình đến thiết bị thất bại. Vui lòng thử lại."
+      "failed": "Không thể kết nối với thiết bị. Vui lòng thử lại.",
+      "disconnected": "Đã ngắt kết nối thiết bị.",
+      "send_failed": "Không thể gửi cấu hình đến thiết bị. Vui lòng thử lại."
     },
     "device": {
       "selector": {
@@ -80,37 +80,37 @@
       }
     },
     "sync": {
-      "title": "Cấu hình thời gian đồng bộ",
+      "title": "Giờ đồng bộ",
       "messages": {
-        "success": "Cấu hình thời gian đồng bộ đã được cập nhật thành công.",
-        "failed": "Cập nhật cấu hình thời gian đồng bộ thất bại. Vui lòng thử lại."
+        "success": "Đã cập nhật giờ đồng bộ.",
+        "failed": "Không thể cập nhật giờ đồng bộ. Vui lòng thử lại."
       }
     },
     "timeout": {
       "title": "Cấu hình thời gian chờ",
-      "description": "Cài đặt thời gian chờ (tính bằng giây) cho cơ chế nhả thuốc và khay chứa.",
+      "description": "Cài đặt thời gian chờ cho việc phát thuốc, mở ngăn thuốc và xả thuốc thừa.",
       "drop": {
-        "title": "Thời gian nhả thuốc",
-        "placeholder": "Nhập thời gian nhả thuốc (giây)...",
+        "title": "Thời gian chờ phát thuốc",
+        "placeholder": "Nhập thời gian chờ phát thuốc (giây)...",
         "messages": {
-          "success": "Cập nhật thời gian nhả thuốc thành công.",
-          "failed": "Cập nhật thời gian nhả thuốc thất bại. Vui lòng thử lại."
+          "success": "Đã cập nhật thời gian chờ phát thuốc.",
+          "failed": "Không thể cập nhật thời gian chờ phát thuốc. Vui lòng thử lại."
         }
       },
       "open": {
-        "title": "Thời gian mở khay",
-        "placeholder": "Nhập thời gian chờ lấy thuốc (giây)...",
+        "title": "Thời gian mở ngăn thuốc",
+        "placeholder": "Nhập thời gian mở ngăn thuốc (giây)...",
         "messages": {
-          "success": "Cập nhật thời gian mở khay thành công.",
-          "failed": "Cập nhật thời gian mở khay thất bại. Vui lòng thử lại."
+          "success": "Đã cập nhật thời gian mở ngăn thuốc.",
+          "failed": "Không thể cập nhật thời gian mở ngăn thuốc. Vui lòng thử lại."
         }
       },
       "close": {
         "title": "Thời gian xả thuốc thừa",
-        "placeholder": "Nhập thời gian xả thuốc (giây)...",
+        "placeholder": "Nhập thời gian xả thuốc thừa (giây)...",
         "messages": {
-          "success": "Cập nhật thời gian xả thuốc thành công.",
-          "failed": "Cập nhật thời gian xả thuốc thất bại. Vui lòng thử lại."
+          "success": "Đã cập nhật thời gian xả thuốc thừa.",
+          "failed": "Không thể cập nhật thời gian xả thuốc thừa. Vui lòng thử lại."
         }
       }
     },
