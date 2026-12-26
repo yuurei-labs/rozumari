@@ -1,3 +1,11 @@
+## @rozumari/firmware@0.3.2
+
+### Bug Fixes
+
+- Open the discard gate after a failed drop, report the number of untaken pills, and preserve the standard message envelope when queued WebSocket emits are flushed.
+- Show the untaken pill count in notification details and update the manual drop button to include medicine details in its payload.
+- Show the untaken pill count in notification payloads.
+
 ## @rozumari/firmware@0.3.1
 
 ### Patch Changes

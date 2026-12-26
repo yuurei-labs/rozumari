@@ -6,7 +6,7 @@ import { ButtonGroup } from '@rozumari/ui/components/button-group'
 import { BoxIcon, TrashIcon } from '@rozumari/ui/components/icons'
 
 import { usePillBox } from '@/routes/dashboard/pill-boxes/_components/_context'
-import { DropPillButton } from '@/routes/dashboard/pill-boxes/_components/drop-pill-button'
+import { DropButton } from '@/routes/dashboard/pill-boxes/_components/drop-button'
 
 export const CommandButtons: React.FC<{
   id: DeviceId
@@ -37,7 +37,7 @@ export const CommandButtons: React.FC<{
         <TrashIcon data-icon='inline-start' /> Toggle discard
       </Button>
 
-      <DropPillButton id={id} compartments={compartments} />
+      <DropButton id={id} compartments={compartments} />
     </ButtonGroup>
   )
 }

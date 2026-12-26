@@ -51,7 +51,7 @@ interface Failure {
 interface FailurePayload {
   required_failures?: Failure[]
   optional_failures?: Failure[]
-  taken_failures?: Failure[]
+  taken_failures?: number
   [key: string]: unknown
 }
 
@@ -70,7 +70,7 @@ export default function NotificationDetailsPage({
   const {
     optional_failures = [],
     required_failures = [],
-    taken_failures = [],
+    taken_failures = 0,
   } = (notification.payload ?? {}) as FailurePayload
 
   const failureGroups = [
@@ -89,14 +89,6 @@ export default function NotificationDetailsPage({
       icon: AlertTriangleIcon,
       iconClassName: 'text-warning',
       variant: 'warning' as const,
-    },
-    {
-      key: 'taken',
-      title: 'Not taken',
-      items: taken_failures,
-      icon: AlertCircleIcon,
-      iconClassName: 'text-destructive',
-      variant: 'destructive' as const,
     },
   ].filter((group) => group.items.length > 0)
 
@@ -153,6 +145,15 @@ export default function NotificationDetailsPage({
                 ))}
               </div>
             )
+          )}
+          {taken_failures > 0 && (
+            <div className='flex items-center justify-between gap-2'>
+              <AlertCircleIcon className='size-4 text-destructive' />
+              <Typography as='span' className='flex-1 text-sm font-medium'>
+                Not taken
+              </Typography>
+              <Badge variant='destructive'>{taken_failures}</Badge>
+            </div>
           )}
         </ItemGroup>
 

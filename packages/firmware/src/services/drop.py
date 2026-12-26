@@ -70,7 +70,6 @@ class Drop(Singleton):
 
         self.optional_failures: list[Item] = []
         self.required_failures: list[Item] = []
-        self.taken_failures: list[Item] = []
         self._dispensed_items: list[Item] = []
 
         self._sensor_drop.irq(trigger=DROP_IRQ_TRIGGER, handler=self._on_pill_drop)
@@ -80,7 +79,6 @@ class Drop(Singleton):
     ) -> bool:
         self.optional_failures.clear()
         self.required_failures.clear()
-        self.taken_failures.clear()
         self._dispensed_items.clear()
 
         drop_timeout = int(self._config.timeout.get("drop", 5))
@@ -137,6 +135,16 @@ class Drop(Singleton):
                     )
 
             await asyncio.sleep_ms(500)
+
+        if self.required_failures or self.optional_failures:
+            self._logger.info(
+                "Drop failure detected; opening discard gate to discard pills..."
+            )
+            try:
+                self._steppers.open("discard")
+                await asyncio.sleep(close_timeout)
+            finally:
+                self._steppers.close("discard")
 
         if self.required_failures:
             msg = _t("notify_required_failures", count=len(self.required_failures))
@@ -198,10 +206,8 @@ class Drop(Singleton):
                 await asyncio.sleep_ms(50)
 
             if self._check_detected:
-                self._record_taken_failures()
                 msg = _t("notify_untaken")
                 self._logger.error(msg)
-                self._steppers.close("discard")
 
                 if schedule_id:
                     await self._update_schedule_status(schedule_id, "failed")
@@ -214,19 +220,21 @@ class Drop(Singleton):
                     body=msg,
                     payload={
                         "optional_failures": self.optional_failures,
-                        "taken_failures": self.taken_failures,
+                        "taken_failures": self._count,
                     },
                     schedule_id=schedule_id,
                 )
                 return False
 
         finally:
-            self._sensor_check.irq(handler=None)
+            try:
+                self._steppers.close("discard")
+            finally:
+                self._sensor_check.irq(handler=None)
 
         self._logger.info(
             "No left-over pills detected. Closing discard gate (1/16, ccw)..."
         )
-        self._steppers.close("discard")
 
         if self.optional_failures:
             msg = _t("notify_optional_failures", count=len(self.optional_failures))
@@ -281,24 +289,6 @@ class Drop(Singleton):
             self._check_detected = True
             self._count += 1
 
-    def _record_taken_failures(self) -> None:
-        remaining = self._count
-
-        for item in self._dispensed_items:
-            if remaining <= 0:
-                break
-
-            quantity = min(int(item["quantity"]), remaining)
-            self.taken_failures.append(
-                {
-                    "slot": item["slot"],
-                    "quantity": quantity,
-                    "medicine": item["medicine"],
-                    "isRequired": item["isRequired"],
-                }
-            )
-            remaining -= quantity
-
     async def _wait_for_user_or_timeout(self, timeout_s: int) -> None:
         self._button.clear_pressed()
         start_ms = time.ticks_ms()
@@ -345,9 +335,7 @@ class Drop(Singleton):
                 if self._count > last_seen_count:
                     last_seen_count = self._count
                     start_ms = time.ticks_ms()
-                    self._logger.info(
-                        f"Slot {slot}: Dropped {self._count}/{quantity}"
-                    )
+                    self._logger.info(f"Slot {slot}: Dropped {self._count}/{quantity}")
                     if self._count < quantity:
                         servo.off()
                         await asyncio.sleep_ms(150)
