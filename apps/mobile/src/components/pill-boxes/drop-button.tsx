@@ -79,8 +79,8 @@ export const DropButton: React.FC = () => {
   return (
     <BottomSheet open={isOpen} onOpenChange={setIsOpen}>
       <BottomSheetTrigger size='sm' variant='outline'>
-        <Icon name='Pill' data-icon='inline-start' />
-        {t('pill-box:details.drop.button')}
+        <Icon name='Pill' />
+        <Typography>{t('pill-box:details.drop.button')}</Typography>
       </BottomSheetTrigger>
 
       <BottomSheetContent>

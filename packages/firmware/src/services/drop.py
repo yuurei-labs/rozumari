@@ -64,15 +64,13 @@ class Drop(Singleton):
         self._button = Button()
 
         self._count = 0
-        self._last_drop_ms = 0
-        self._check_detected = False
-        self._last_check_ms = 0
+        self._last_ms = 0
 
         self.optional_failures: list[Item] = []
         self.required_failures: list[Item] = []
         self._dispensed_items: list[Item] = []
 
-        self._sensor_drop.irq(trigger=DROP_IRQ_TRIGGER, handler=self._on_pill_drop)
+        self._sensor_drop.irq(trigger=DROP_IRQ_TRIGGER, handler=self._on_detect)
 
     async def execute(
         self, items: "list[Item]", schedule_id: str | None = None
@@ -188,24 +186,16 @@ class Drop(Singleton):
         self._logger.info(
             f"Opening discard gate and checking left-over pills for {close_timeout}s..."
         )
-        self._check_detected = False
+
         self._count = 0
-        self._last_check_ms = 0
-        self._sensor_check.irq(trigger=DROP_IRQ_TRIGGER, handler=self._on_pill_check)
+        self._last_ms = 0
+        self._sensor_check.irq(trigger=DROP_IRQ_TRIGGER, handler=self._on_detect)
 
         try:
             self._steppers.open("discard")
+            await asyncio.sleep(close_timeout)
 
-            start_check_ms = time.ticks_ms()
-            close_timeout_ms = close_timeout * 1000
-
-            while time.ticks_diff(time.ticks_ms(), start_check_ms) < close_timeout_ms:
-                if self._sensor_check.value() == 0 and not self._check_detected:
-                    self._check_detected = True
-                    self._count = max(1, self._count)
-                await asyncio.sleep_ms(50)
-
-            if self._check_detected:
+            if self._count:
                 msg = _t("notify_untaken")
                 self._logger.error(msg)
 
@@ -271,22 +261,13 @@ class Drop(Singleton):
 
         return True
 
-    def _on_pill_drop(self, pin: Pin) -> None:
+    def _on_detect(self, pin: Pin) -> None:
         now = time.ticks_ms()
-        if time.ticks_diff(now, self._last_drop_ms) < 200:
+        if time.ticks_diff(now, self._last_ms) < 200:
             return
 
         if pin.value() == 0:
-            self._last_drop_ms = now
-            self._count += 1
-
-    def _on_pill_check(self, pin: Pin) -> None:
-        now = time.ticks_ms()
-        if time.ticks_diff(now, self._last_check_ms) < 200:
-            return
-        if pin.value() == 0:
-            self._last_check_ms = now
-            self._check_detected = True
+            self._last_ms = now
             self._count += 1
 
     async def _wait_for_user_or_timeout(self, timeout_s: int) -> None:
