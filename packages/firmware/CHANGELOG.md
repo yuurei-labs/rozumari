@@ -1,3 +1,10 @@
+## @rozumari/firmware@0.3.4
+
+### Bug Fixes
+
+- Check not taken error
+- Missing drop button label
+
 ## @rozumari/firmware@0.3.3
 
 ### Patch Changes

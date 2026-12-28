@@ -1,3 +1,10 @@
+## @rozumari/web@0.3.5
+
+### Bug Fixes
+
+- Check not taken error
+- Missing drop button label
+
 ## @rozumari/web@0.3.4
 
 ### Patch Changes
