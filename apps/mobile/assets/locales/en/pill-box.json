@@ -76,17 +76,17 @@
     },
 
     "drop": {
-      "button": "Drop Medicine",
-      "title": "Select Medicine to Drop",
-      "description": "Select the medicine you want to drop from the pill box.",
-      "empty": "No medicine available to drop.",
+      "button": "Dispense Medicine",
+      "title": "Select Medicine to Dispense",
+      "description": "Select the medicine and quantity to dispense from the pill box.",
+      "empty": "No medicine is available to dispense.",
       "actions": {
-        "submit": "Confirm Drop",
-        "submitting": "Dropping..."
+        "submit": "Confirm Dispense",
+        "submitting": "Dispensing..."
       },
       "messages": {
-        "success": "Dispense request sent",
-        "error": "Failed to send dispense request"
+        "success": "Dispense request sent.",
+        "error": "Could not send the dispense request."
       }
     }
   },

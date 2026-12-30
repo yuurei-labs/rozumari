@@ -1,6 +1,7 @@
 import asyncio
 import gc
 import json
+import time
 
 from lib.async_websocket_client import AsyncWebsocketClient
 from lib.config import Config
@@ -37,6 +38,7 @@ class SubcribeTask(Singleton):
         self._connected_once = False
         self._http_in_progress = False
         self._heartbeat_task = None
+        self._pong_received = False
 
         self._url = (
             self._config.api.get("url", "").replace("https", "wss")
@@ -163,12 +165,20 @@ class SubcribeTask(Singleton):
                 return
 
             action = command.get("action")
+            if action == "pong":
+                self._pong_received = True
+                return
+
             self._logger.info(f"Received action: {action}")
             if action not in self.MESSAGES:
                 return
 
             self._show_info_dialog(_t(self.MESSAGES[action]), action != "drop")
-            await self._emit({"type": "info", "content": _t(self.MESSAGES[action])})
+            emit_key = {
+                "toggle_box": "emit_toggle_box_received",
+                "toggle_discard": "emit_toggle_discard_received",
+            }.get(action, self.MESSAGES[action])
+            await self._emit({"type": "info", "content": _t(emit_key)})
 
             if action == "led":
                 value = int(command.get("payload", "0"))
@@ -179,27 +189,42 @@ class SubcribeTask(Singleton):
                 await self._emit({"type": "success", "content": msg})
 
             if action == "toggle_box":
+                await self._emit(
+                    {
+                        "type": "info",
+                        "content": _t("emit_toggle_box_received"),
+                    }
+                )
                 is_open = self._steppers.get_angle("drawer") >= 60
                 if is_open:
                     self._steppers.close("drawer")
                 else:
                     self._steppers.open("drawer")
 
-                msg = _t("dialog_box_close" if is_open else "dialog_box_open")
-                self._show_result_dialog(True, msg)
-                await self._emit({"type": "success", "content": msg})
+                dialog_msg = _t("dialog_box_close" if is_open else "dialog_box_open")
+                emit_msg = _t("emit_box_close" if is_open else "emit_box_open")
+                self._show_result_dialog(True, dialog_msg)
+                await self._emit({"type": "success", "content": emit_msg})
 
             if action == "toggle_discard":
+                await self._emit(
+                    {
+                        "type": "info",
+                        "content": _t("emit_toggle_discard_received"),
+                    }
+                )
                 is_open = self._steppers.get_angle("discard") >= 300
-
                 if is_open:
                     self._steppers.close("discard")
                 else:
                     self._steppers.open("discard")
 
-                msg = _t("dialog_discard_close" if is_open else "dialog_discard_open")
-                self._show_result_dialog(True, msg)
-                await self._emit({"type": "success", "content": msg})
+                dialog_msg = _t(
+                    "dialog_discard_close" if is_open else "dialog_discard_open"
+                )
+                emit_msg = _t("emit_discard_close" if is_open else "emit_discard_open")
+                self._show_result_dialog(True, dialog_msg)
+                await self._emit({"type": "success", "content": emit_msg})
 
             elif action == "sync_info":
                 await self._emit(
@@ -408,12 +433,23 @@ class SubcribeTask(Singleton):
                     break
 
                 try:
-                    await client.ping()
-                    if not await client.wait_pong(5):
+                    self._pong_received = False
+                    await client.send(json.dumps({"action": "ping"}))
+
+                    start_ms = time.ticks_ms()
+                    while (
+                        await client.open()
+                        and not self._http_in_progress
+                        and not self._pong_received
+                        and time.ticks_diff(time.ticks_ms(), start_ms) < 5000
+                    ):
+                        await asyncio.sleep_ms(100)
+
+                    if not self._pong_received:
                         raise Exception("WebSocket Pong timeout")
 
                 except Exception as e:
-                    self._logger.error(f"WebSocket ping failed: {e}")
+                    self._logger.error(f"WebSocket software ping failed: {e}")
                     await client.close()
                     break
 

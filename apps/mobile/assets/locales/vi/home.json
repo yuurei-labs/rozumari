@@ -1,15 +1,15 @@
 {
   "title": "Trang chủ",
 
-  "pending_schedules": "Lịch trình hôm nay đang chờ xử lý",
+  "pending_schedules": "Lịch uống thuốc đang chờ hôm nay",
 
   "low_stock_compartments": {
-    "title": "Ngăn chứa hàng tồn kho thấp",
-    "description": "Có {{count}} ngăn chứa này sắp hết. Vui lòng bổ sung thêm để đảm bảo hệ thống vận hành thông suốt."
+    "title": "Ngăn thuốc sắp hết",
+    "description": "Có {{count}} ngăn thuốc sắp hết. Hãy bổ sung thuốc để thiết bị tiếp tục hoạt động bình thường."
   },
 
   "recent_notifications": {
     "title": "Thông báo chưa đọc gần đây",
-    "description": "Bạn có {{count}} thông báo gần đây. Vui lòng kiểm tra để cập nhật thông tin."
+    "description": "Bạn có {{count}} thông báo chưa đọc. Hãy xem để cập nhật thông tin mới nhất."
   }
 }

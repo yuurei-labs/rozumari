@@ -27,24 +27,18 @@ export const CommandButtons: React.FC = () => {
   }
 
   return (
-    <View className='flex-row gap-2'>
+    <View className='flex-row gap-2 pt-4'>
       {COMMANDS.map((action) => (
         <Button
           key={action}
-          className='min-w-0 flex-1 px-1'
+          className='min-w-0 flex-1'
           size='sm'
           variant='outline'
           disabled={!wsConnected}
           onPress={() => sendCommand(action)}
         >
-          <Icon
-            name={COMMAND_ICONS[action]}
-            className='size-3.5'
-            data-icon='inline-start'
-          />
-          <Typography className='text-xs'>
-            {t(`details.commands.${action}`)}
-          </Typography>
+          <Icon name={COMMAND_ICONS[action]} />
+          <Typography>{t(`details.commands.${action}`)}</Typography>
         </Button>
       ))}
     </View>

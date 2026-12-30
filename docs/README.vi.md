@@ -24,7 +24,7 @@
 
 ## Video demo
 
-[![Video demo hệ thống Rozumari](https://img.youtube.com/vi/syscZir9Iwc/hqdefault.jpg)](https://youtu.be/syscZir9Iwc?si=fBr9QWwq3Cb5etOe)
+[![Video demo hệ thống Rozumari](https://img.youtube.com/vi/g_AJ2n38dR0/hqdefault.jpg)](https://youtu.be/g_AJ2n38dR0)
 
 ## Thông tin đề tài
 
