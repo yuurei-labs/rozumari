@@ -39,6 +39,7 @@ class BleService(Singleton):
                 self._handle_send("pong")
 
             if msg.startswith("wifi"):
+                self._send_notify("info", _t("ble_wifi_received"))
                 _, ssid, password = msg.split(".")
                 if self._test_wifi(ssid, password):
                     self._config.update("wifi", {"ssid": ssid, "password": password})
@@ -47,6 +48,7 @@ class BleService(Singleton):
                     self._send_notify("error", _t("ble_wifi_failed", ssid=ssid))
 
             elif msg.startswith("general"):
+                self._send_notify("info", _t("ble_general_received"))
                 _, timezone, sync_time, language = msg.split(".")
 
                 self._config.update(
@@ -60,6 +62,7 @@ class BleService(Singleton):
                 self._send_notify("success", _t("ble_general_saved"))
 
             elif msg.startswith("timeout"):
+                self._send_notify("info", _t("ble_timeout_received"))
                 _, drop, open, close = msg.split(".")
                 self._config.update(
                     "timeout",
@@ -100,10 +103,6 @@ class BleService(Singleton):
         if wlan.isconnected():
             wlan.disconnect()
             time.sleep_ms(200)
-
-        for _ssid, _, __, rssi, ___, hidden in wlan.scan():
-            _ssid = _ssid.decode("utf-8", "ignore") or "<Hidden>"
-            print(f"{_ssid:<24} {rssi:>6} {hidden!s:>7}")
 
         wlan.connect(ssid, password)
         start_ms = time.ticks_ms()

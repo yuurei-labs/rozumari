@@ -1,5 +1,5 @@
 {
-  "title": "Chào mừng đến với ứng dụng di động của chúng tôi!",
+  "title": "Chào mừng bạn đến với ứng dụng!",
 
   "date": "Ngày",
   "select_date": "Chọn ngày",
@@ -7,8 +7,8 @@
 
   "status": "Trạng thái",
   "slot": "Ngăn",
-  "available": "Có sẵn",
-  "pills": "Viên thuốc",
+  "available": "Còn lại",
+  "pills": "viên",
 
   "saving": "Đang lưu...",
   "save_changes": "Lưu thay đổi",

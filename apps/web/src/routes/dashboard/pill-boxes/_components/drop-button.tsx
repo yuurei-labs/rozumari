@@ -91,7 +91,7 @@ export const DropButton: React.FC<{
       <DialogTrigger
         render={
           <Button variant='outline'>
-            <PillIcon data-icon='inline-start' className='mr-2' /> Drop a pill
+            <PillIcon data-icon='inline-start' /> Drop a pill
           </Button>
         }
       />

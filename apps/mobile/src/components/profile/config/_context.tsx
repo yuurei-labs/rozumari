@@ -50,7 +50,7 @@ interface Config {
 }
 
 interface BLENotifyPayload {
-  type: 'success' | 'error'
+  type: 'info' | 'success' | 'error'
   content: string
 }
 

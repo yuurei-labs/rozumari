@@ -22,19 +22,19 @@
       "sync_schedule": "Đồng bộ lịch"
     },
     "device": {
-      "model": "Mẫu",
+      "model": "Mẫu thiết bị",
       "name": "Tên thiết bị",
       "unnamed_device": "Thiết bị chưa đặt tên",
       "name_placeholder": "Nhập tên thiết bị",
       "position": "Vị trí",
-      "unknown_position": "Chưa đặt",
+      "unknown_position": "Chưa xác định",
       "position_placeholder": "Nhập vị trí",
       "activated_at": "Ngày kích hoạt",
       "ws_connected": "Đã kết nối",
       "ws_disconnected": "Mất kết nối",
       "update": {
         "title": "Cập nhật thiết bị",
-        "description": "Điền vào chi tiết của thiết bị bạn muốn cập nhật.",
+        "description": "Cập nhật tên và thông tin vị trí của thiết bị.",
         "messages": {
           "success": "Cập nhật thiết bị thành công.",
           "error": "Cập nhật thiết bị thất bại."
@@ -56,12 +56,12 @@
       "medicine": "Thuốc",
       "medicine_placeholder": "Nhập tên thuốc",
       "dosage_placeholder": "Nhập liều lượng",
-      "capacity": "Dung tích",
-      "capacity_placeholder": "Nhập dung tích",
+      "capacity": "Sức chứa",
+      "capacity_placeholder": "Nhập số viên tối đa",
       "add_medicine": "Thêm thuốc",
       "update": {
         "title": "Cập nhật ngăn",
-        "description": "Điền vào chi tiết của thuốc bạn muốn thêm vào ngăn này.",
+        "description": "Cập nhật thông tin thuốc trong ngăn này.",
         "success": "Cập nhật ngăn thành công.",
         "error": "Cập nhật ngăn thất bại."
       },
@@ -76,17 +76,17 @@
     },
 
     "drop": {
-      "button": "Thả thuốc",
-      "title": "Chọn thuốc để thả",
-      "description": "Chọn thuốc bạn muốn thả từ hộp thuốc.",
-      "empty": "Không có thuốc nào để thả.",
+      "button": "Phát thuốc",
+      "title": "Chọn thuốc cần phát",
+      "description": "Chọn thuốc và số viên cần phát từ hộp thuốc.",
+      "empty": "Không có thuốc nào sẵn sàng để phát.",
       "actions": {
-        "submit": "Xác nhận thả",
-        "submitting": "Đang thả..."
+        "submit": "Xác nhận phát thuốc",
+        "submitting": "Đang phát thuốc..."
       },
       "messages": {
-        "success": "Đã gửi yêu cầu thả thuốc",
-        "error": "Không thể gửi yêu cầu thả thuốc"
+        "success": "Đã gửi yêu cầu phát thuốc.",
+        "error": "Không thể gửi yêu cầu phát thuốc."
       }
     }
   },
@@ -101,7 +101,7 @@
       "error": {
         "title": "Liên kết thất bại",
         "message": "Đã xảy ra lỗi khi liên kết hộp thuốc. Vui lòng thử lại.",
-        "no_qr": "Vui lòng đưa máy ảnh vào mã QR"
+        "no_qr": "Hãy hướng camera vào mã QR."
       }
     },
     "scan_failed": {

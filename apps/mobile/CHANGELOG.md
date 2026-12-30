@@ -1,3 +1,24 @@
+## @rozumari/mobile@0.3.7
+
+### Patch Changes
+
+- **Mobile:** Add top padding above the pill box command buttons.
+- **Firmware:** Switch the WebSocket heartbeat to software ping and pong messages.
+- **Dependencies:** Update Oxfmt, Oxlint, Turbo, Effect, and Isbot.
+
+## @rozumari/mobile@0.3.6
+
+### Bug Fixes
+
+- Check not taken error
+- Missing drop button label
+
+## @rozumari/mobile@0.3.5
+
+### Patch Changes
+
+- improve i18n
+
 ## @rozumari/mobile@0.3.4
 
 ### Bug Fixes
