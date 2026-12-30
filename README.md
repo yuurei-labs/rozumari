@@ -26,7 +26,7 @@ Rozumari is an IoT-based medication management and dispensing system developed t
 
 Watch the system demonstration:
 
-[![Rozumari demo video](https://img.youtube.com/vi/syscZir9Iwc/hqdefault.jpg)](https://youtu.be/syscZir9Iwc?si=fBr9QWwq3Cb5etOe)
+[![Rozumari demo video](https://img.youtube.com/vi/g_AJ2n38dR0/hqdefault.jpg)](https://youtu.be/g_AJ2n38dR0)
 
 ## Project information
 
