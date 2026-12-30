@@ -33,8 +33,8 @@ export function HeroSection() {
 
         <Typography className='max-w-xl text-lg text-muted-foreground'>
           {env.VITE_APP_NAME} dispenses medication on schedule, reminds the
-          person taking it, and lets caregivers follow what happened from the web
-          or their phone.
+          person taking it, and lets caregivers follow what happened from the
+          web or their phone.
         </Typography>
 
         <div className='flex flex-col gap-3 sm:flex-row'>
@@ -46,6 +46,7 @@ export function HeroSection() {
             variant='outline'
             nativeButton={false}
             render={
+              // oxlint-disable-next-line jsx-a11y/control-has-associated-label
               <a href={DEMO_URL} target='_blank' rel='noopener noreferrer' />
             }
           >
@@ -57,7 +58,9 @@ export function HeroSection() {
           {highlights.map((item) => (
             <div key={item.label} className='flex flex-col-reverse'>
               <dt className='text-sm text-muted-foreground'>{item.label}</dt>
-              <dd className='text-2xl font-bold tracking-tight'>{item.value}</dd>
+              <dd className='text-2xl font-bold tracking-tight'>
+                {item.value}
+              </dd>
             </div>
           ))}
         </dl>
