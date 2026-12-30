@@ -1,46 +1,66 @@
 import { Button } from '@rozumari/ui/components/button'
-import { ArrowRightIcon, DownloadIcon } from '@rozumari/ui/components/icons'
+import {
+  ArrowRightIcon,
+  DownloadIcon,
+  GithubIcon,
+} from '@rozumari/ui/components/icons'
 import { Typography } from '@rozumari/ui/components/typography'
 import { Link } from 'react-router'
 
 import { env } from '@/lib/env'
 
+import { Circuit } from './circuit'
+import { MOBILE_RELEASES_URL, REPOSITORY_URL } from './links'
+
 export function CtaSection() {
   return (
-    <section id='cta' className='container pb-20 lg:pb-28'>
-      <div className='space-y-4 rounded-3xl border bg-muted/50 px-6 py-14 text-center sm:px-12'>
-        <Typography className='text-sm font-semibold tracking-[0.18em] text-primary uppercase'>
-          Get started today
+    <section id='cta' className='container px-6 pb-20 lg:px-8 lg:pb-28'>
+      <div className='relative space-y-5 overflow-hidden rounded-3xl bg-primary px-6 py-14 text-primary-foreground sm:px-12'>
+        <Circuit className='absolute top-0 right-0 hidden w-64 opacity-40 md:block' />
+
+        <Typography variant='h2' className='max-w-xl text-3xl sm:text-4xl'>
+          Try {env.VITE_APP_NAME}
+        </Typography>
+        <Typography className='max-w-xl'>
+          Sign in to manage a pill box, get the Android app, or read the source.
         </Typography>
 
-        <Typography variant='h2' className='font-serif'>
-          Ready to bring peace of mind into your daily routine?
-        </Typography>
-
-        <Typography className='text-muted-foreground'>
-          Experience how {env.VITE_APP_NAME} can transform your workflow. Start
-          your journey with us now.
-        </Typography>
-
-        <div className='flex justify-center gap-4'>
-          <Button size='lg' nativeButton={false} render={<Link to='/login' />}>
-            Get Started <ArrowRightIcon data-icon='inline-end' />
-          </Button>
-
+        <div className='flex flex-col gap-3 sm:flex-row'>
           <Button
             size='lg'
-            variant='outline'
+            variant='secondary'
+            nativeButton={false}
+            render={<Link to='/login' />}
+          >
+            Get started <ArrowRightIcon data-icon='inline-end' />
+          </Button>
+          <Button
+            size='lg'
+            variant='secondary'
             nativeButton={false}
             render={
               <a
-                href='https://github.com/yuurei-labs/rozumari/releases?q=%22%40rozumari%2Fmobile%22&expanded=true'
+                href={MOBILE_RELEASES_URL}
                 target='_blank'
                 rel='noopener noreferrer'
-                aria-label='Download mobile app'
               />
             }
           >
-            Download mobile app <DownloadIcon data-icon='inline-end' />
+            Download for Android <DownloadIcon data-icon='inline-end' />
+          </Button>
+          <Button
+            size='lg'
+            variant='secondary'
+            nativeButton={false}
+            render={
+              <a
+                href={REPOSITORY_URL}
+                target='_blank'
+                rel='noopener noreferrer'
+              />
+            }
+          >
+            <GithubIcon data-icon='inline-start' /> GitHub
           </Button>
         </div>
       </div>
