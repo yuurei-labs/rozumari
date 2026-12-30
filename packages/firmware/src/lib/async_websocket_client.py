@@ -1,6 +1,6 @@
 # type: ignore
 
-import asyncio
+import asyncio as a
 import binascii
 import random
 
@@ -89,56 +89,29 @@ class AsyncWebsocketClient:
         self._stream = None
         self.sock = None
         self.uri = None
-        self.max_size = 4096
+        self.max_size = None
         self._write_lock = None
         self._head = bytearray(2)
         self._ext = bytearray(8)
         self._mask_key = bytearray(4)
 
-        self._pong_received = False
-
     async def _acquire_write(self):
         if self._write_lock is None:
-            self._write_lock = asyncio.Lock()
+            self._write_lock = a.Lock()
         await self._write_lock.acquire()
 
     async def open(self, new_val=None):
         if new_val is None:
             return self._open
-
         if new_val:
             self._open = True
             return True
-
         self._open = False
-
         stream = self._stream
-        sock = self.sock
-
         self._stream = None
         self.sock = None
-
         if stream is not None:
-            try:
-                stream.close()
-            except Exception:
-                if sock is not None:
-                    try:
-                        sock.close()
-                    except Exception:
-                        pass
-
-            try:
-                await stream.wait_closed()
-            except Exception:
-                pass
-
-        elif sock is not None:
-            try:
-                sock.close()
-            except Exception:
-                pass
-
+            await stream.wait_closed()
         return False
 
     async def close(self, code=None):
@@ -181,10 +154,8 @@ class AsyncWebsocketClient:
 
     async def _connect(self, host, port, ssl_ctx):
         if ssl_ctx is None:
-            return await asyncio.open_connection(host, port)
-        return await asyncio.open_connection(
-            host, port, ssl=ssl_ctx, server_hostname=host
-        )
+            return await a.open_connection(host, port)
+        return await a.open_connection(host, port, ssl=ssl_ctx, server_hostname=host)
 
     def _make_ssl_context(self, keyfile, certfile, cafile, cert_reqs):
         import ssl
@@ -278,7 +249,7 @@ class AsyncWebsocketClient:
             line = await self._stream.readline()
             header = line[:-2]
             if not header.startswith(b"HTTP/1.1 101 "):
-                raise Exception(header)  # noqa: TRY002
+                raise Exception(header)
             while header:
                 line = await self._stream.readline()
                 header = line[:-2]
@@ -365,7 +336,6 @@ class AsyncWebsocketClient:
                 await self.open(False)
                 return None
             if opcode == OP_PONG:
-                self._pong_received = True
                 continue
             if opcode == OP_PING:
                 try:
@@ -417,23 +387,3 @@ class AsyncWebsocketClient:
         else:
             raise TypeError()
         await self.write_frame(opcode, data, undo)
-
-    async def ping(self, data=b""):
-        if not self._open:
-            raise OSError("WebSocket is closed")
-
-        self._pong_received = False
-        await self.write_frame(OP_PING, data)
-
-    async def wait_pong(self, timeout=5):
-        timeout_ms = int(timeout * 1000)
-        elapsed_ms = 0
-
-        while self._open and not self._pong_received:
-            if elapsed_ms >= timeout_ms:
-                return False
-
-            await asyncio.sleep_ms(100)
-            elapsed_ms += 100
-
-        return self._pong_received

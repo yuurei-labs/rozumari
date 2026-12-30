@@ -27,7 +27,7 @@ export const CommandButtons: React.FC = () => {
   }
 
   return (
-    <View className='flex-row gap-2'>
+    <View className='flex-row gap-2 pt-4'>
       {COMMANDS.map((action) => (
         <Button
           key={action}

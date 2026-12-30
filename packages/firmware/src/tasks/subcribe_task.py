@@ -1,6 +1,7 @@
 import asyncio
 import gc
 import json
+import time
 
 from lib.async_websocket_client import AsyncWebsocketClient
 from lib.config import Config
@@ -37,6 +38,7 @@ class SubcribeTask(Singleton):
         self._connected_once = False
         self._http_in_progress = False
         self._heartbeat_task = None
+        self._pong_received = False
 
         self._url = (
             self._config.api.get("url", "").replace("https", "wss")
@@ -163,6 +165,10 @@ class SubcribeTask(Singleton):
                 return
 
             action = command.get("action")
+            if action == "pong":
+                self._pong_received = True
+                return
+
             self._logger.info(f"Received action: {action}")
             if action not in self.MESSAGES:
                 return
@@ -427,12 +433,23 @@ class SubcribeTask(Singleton):
                     break
 
                 try:
-                    await client.ping()
-                    if not await client.wait_pong(5):
+                    self._pong_received = False
+                    await client.send(json.dumps({"action": "ping"}))
+
+                    start_ms = time.ticks_ms()
+                    while (
+                        await client.open()
+                        and not self._http_in_progress
+                        and not self._pong_received
+                        and time.ticks_diff(time.ticks_ms(), start_ms) < 5000
+                    ):
+                        await asyncio.sleep_ms(100)
+
+                    if not self._pong_received:
                         raise Exception("WebSocket Pong timeout")
 
                 except Exception as e:
-                    self._logger.error(f"WebSocket ping failed: {e}")
+                    self._logger.error(f"WebSocket software ping failed: {e}")
                     await client.close()
                     break
 
