@@ -216,27 +216,6 @@ class Drop(Singleton):
                 )
                 return False
 
-            if self._check_detected:
-                msg = _t("notify_untaken")
-                self._logger.error(msg)
-
-                if schedule_id:
-                    await self._update_schedule_status(schedule_id, "failed")
-
-                await self._update_slot_quantity(self._dispensed_items)
-
-                await self._send_notify(
-                    level="error",
-                    title=_t("notify_medicine_not_taken"),
-                    body=msg,
-                    payload={
-                        "optional_failures": self.optional_failures,
-                        "taken_failures": self._count,
-                    },
-                    schedule_id=schedule_id,
-                )
-                return False
-
         finally:
             try:
                 self._steppers.close("discard")
