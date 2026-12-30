@@ -1,13 +1,9 @@
 core:changelogs:
-  - content: "---\npackages:\n  npm:@rozumari/mobile:\n    type: patch\n  npm:@rozumari/web:\n    type: patch\n  npm:@rozumari/firmware:\n    type: patch\n---\n\n## Bug Fixes\n\n- Check not taken error\n- Missing drop button label\n"
-    filename: 2026-12-28-my6qhc1t.md
+  - content: "---\npackages:\n  npm:@rozumari/mobile:\n    type: patch\n  npm:@rozumari/web:\n    type: patch\n  npm:@rozumari/firmware:\n    type: patch\n---\n\n## Patch Changes\n\n- **Mobile:** Add top padding above the pill box command buttons.\n- **Firmware:** Switch the WebSocket heartbeat to software ping and pong messages.\n- **Dependencies:** Update Oxfmt, Oxlint, Turbo, Effect, and Isbot.\n"
+    filename: 2026-12-30-my9p8ram.md
     v: 0.0.0
 core:packages:
   - id: npm:rozumari
-    updated: false
-  - id: npm:@rozumari/oxlint
-    updated: false
-  - id: npm:@rozumari/tsconfig
     updated: false
   - id: npm:@rozumari/lib
     updated: false
@@ -16,33 +12,37 @@ core:packages:
   - id: npm:@rozumari/contract
     updated: false
   - changelogIds:
-      - 2026-12-28-my6qhc1t.md
+      - 2026-12-30-my9p8ram.md
     id: npm:@rozumari/firmware
     updated: true
   - id: npm:@rozumari/ui
     updated: false
-  - changelogIds:
-      - 2026-12-28-my6qhc1t.md
-    id: npm:@rozumari/mobile
-    updated: true
+  - id: npm:@rozumari/tsconfig
+    updated: false
+  - id: npm:@rozumari/github
+    updated: false
+  - id: npm:@rozumari/oxlint
+    updated: false
   - id: npm:@rozumari/api
     updated: false
   - changelogIds:
-      - 2026-12-28-my6qhc1t.md
+      - 2026-12-30-my9p8ram.md
     id: npm:@rozumari/web
     updated: true
-  - id: npm:@rozumari/github
-    updated: false
+  - changelogIds:
+      - 2026-12-30-my9p8ram.md
+    id: npm:@rozumari/mobile
+    updated: true
 npm:packages:
   - id: npm:rozumari
-  - id: npm:@rozumari/oxlint
-  - id: npm:@rozumari/tsconfig
   - id: npm:@rozumari/lib
   - id: npm:@rozumari/eda
   - id: npm:@rozumari/contract
   - id: npm:@rozumari/firmware
   - id: npm:@rozumari/ui
-  - id: npm:@rozumari/mobile
+  - id: npm:@rozumari/tsconfig
+  - id: npm:@rozumari/github
+  - id: npm:@rozumari/oxlint
   - id: npm:@rozumari/api
   - id: npm:@rozumari/web
-  - id: npm:@rozumari/github
+  - id: npm:@rozumari/mobile
