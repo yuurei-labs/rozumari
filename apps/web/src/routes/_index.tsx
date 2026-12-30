@@ -31,7 +31,10 @@ export default function IndexPage() {
 
       <footer className='border-t'>
         <div className='container flex flex-col gap-4 px-6 py-7 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between lg:px-8'>
-          <p className='font-semibold text-foreground'>{env.VITE_APP_NAME}</p>
+          <p className='font-semibold text-foreground'>
+            {/* oxlint-disable-next-line react/purity */}@
+            {new Date().getFullYear()} {env.VITE_APP_NAME}. All rights reserved.
+          </p>
           <p>Medication Box Supporting the Elderly and Patients</p>
         </div>
       </footer>

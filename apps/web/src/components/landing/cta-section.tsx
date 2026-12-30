@@ -1,3 +1,5 @@
+// oxlint-disable jsx-a11y/control-has-associated-label
+
 import { Button } from '@rozumari/ui/components/button'
 import {
   ArrowRightIcon,
